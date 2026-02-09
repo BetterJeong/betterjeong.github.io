@@ -26,16 +26,24 @@ GPA: 4.11/4.5
 
 ### WORK EXPERIENCE
 
-**[DeepSeers 🔗](https://deepseers.com/)**  
-Vision Software Engineer  
+**[IDMATE 🔗](http://idmate.kr/)**  
+Backend Developer  
+KT MVNE 플랫폼 운영을 위한 백엔드 소프트웨어 및 서버 시스템 개발  
 2024.07. ~ present.  
 
+**[DeepSeers 🔗](https://deepseers.com/)**  
+Vision Software Engineer  
+반도체 소자 생산을 위한 인공지능 기반 스마트 제조 공정 장비 관련 기술 개발  
+2024.07. ~ 2025.08.  
+
 **[Hansung University AML Lab 🔗](https://sites.google.com/hansung.ac.kr/aml/%ED%99%88)**  
-반도체 소자 생산을 위한 인공지능 기반 스마트 제조 공정 장비 및 관련 기술 개발  
+Undergraduate Researcher  
+반도체 소자 생산을 위한 인공지능 기반 스마트 제조 공정 장비 관련 기술 개발  
 챗봇을 활용한 사용자 친화적 머신 비전 소프트웨어 개발에 관한 연구  
 2023.05. ~ 2024.07.  
 
 **[한성대학교 정보전산원 정보화팀 HSD 3기 🔗](https://hansung.ac.kr/info/8632/subview.do)**  
+Backend Developer   
 교내 셔틀버스 앱 서버 유지 보수 및 추가 개발  
 2022.01. ~ 2023.08.  
 
