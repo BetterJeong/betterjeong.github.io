@@ -48,6 +48,7 @@ ai_assisted: true              # AI 도움을 받은 글이면 true → 글 끝�
 - 코드 블록에는 반드시 언어를 쓴다: ` ```java `, ` ```python `, ` ```bash `
 - 수식은 `$...$`, `$$...$$` (MathJax)
 - 이미지는 `/assets/images/<YYMMDDNN>/파일명.png`에 두고 대체 텍스트를 쓴다: `![JPA 쿼리 로그](/assets/images/26121001/query-log.png)`
+- 대표 이미지(요약 카드): `python scripts/make_card.py <글 파일> --point "출시일 : 12월 17일" --point "..." --embed`로 글자만 쓴 1200x630 카드를 만든다. `assets/images/<YYMMDDNN>/card.png`가 생기고, front matter `header.og_image`·`teaser`(검색·공유 미리보기)와 본문 첫 `##` 소제목 앞 이미지가 들어간다. `--point`는 확인된 핵심 사실 2~3개를 22자 안팎으로. 직접 찍은 사진이 있으면 함께 넣는다.
 - 남의 그림·표를 쓰면 바로 아래에 출처를 단다: `*출처: 저자, "제목" (연도), Figure 1*`
 - 문제 풀이 글은 문제 원문을 옮기지 않는다. 원문 링크와 직접 쓴 요약만 둔다.
 - 참고한 자료는 글 끝 `## 참고`에 링크로 모은다.

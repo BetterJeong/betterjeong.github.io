@@ -102,6 +102,8 @@ input:focus,textarea:focus{outline:none;border-color:var(--acc);box-shadow:0 0 0
 .nvbody{font:13.5px/1.65 "Noto Sans KR",sans-serif;height:220px;background:#fff;margin-bottom:8px}
 .btn.sm{height:32px;padding:0 12px;font-size:13px}
 .btn.copied{border-color:#03c75a;color:#03813c}
+a.btn{display:inline-flex;align-items:center;text-decoration:none}
+.nvcard{display:block;width:100%;border-radius:10px;border:1px solid var(--line);margin:0 0 10px}
 .help h2{margin-bottom:10px}
 .help ol{margin:0 0 14px;padding-left:1.25em;font-size:13.5px}
 .help li{margin-bottom:5px}
@@ -178,7 +180,9 @@ input:focus,textarea:focus{outline:none;border-color:var(--acc);box-shadow:0 0 0
           <div class="nvrow"><span>본문</span><span class="hint">아래 내용을 네이버 에디터에 붙여 넣어요</span><button class="btn sm go" type="button" data-copy="body">본문 복사</button></div>
           <textarea class="nvbody" id="nv-body" readonly></textarea>
           <div class="nvrow"><span>태그</span><div class="nvval" id="nv-tags"></div><button class="btn sm" type="button" data-copy="tags">복사</button></div>
-          <p class="hint" id="nvmsg">붙여 넣은 뒤 사진만 직접 넣으면 돼요. [확인 필요] 표시는 확인하고 지운 다음 발행해 주세요.</p>
+          <div class="nvrow" id="nv-cardrow" hidden><span>사진</span><span class="hint">글자로 만든 요약 카드예요. 열어서 저장한 뒤 대표 사진으로 넣어요</span><a class="btn sm" id="nv-card" target="_blank" rel="noopener">이미지 열기</a></div>
+          <img class="nvcard" id="nv-cardimg" alt="요약 카드 미리보기" hidden>
+          <p class="hint" id="nvmsg">붙여 넣은 뒤 사진(요약 카드나 직접 찍은 사진)을 넣고, [확인 필요] 표시는 확인하고 지운 다음 발행해 주세요.</p>
         </section>
         <form id="dform" autocomplete="off">
           <div class="f"><label for="d-title">주제</label><input id="d-title" maxlength="200"></div>
@@ -274,6 +278,18 @@ input:focus,textarea:focus{outline:none;border-color:var(--acc);box-shadow:0 0 0
       const n = (it.naverBody.match(/\[확인 필요/g) || []).length;
       $("nvwarn").hidden = !n; $("nvwarn").textContent = `확인 필요 ${n}곳`;
     }
+    const card = /^https:\/\//.test(it.cardUrl || "") ? it.cardUrl : "";
+    const cimg = $("nv-cardimg");
+    $("nv-cardrow").hidden = !card;
+    if (card) {
+      $("nv-card").href = card;
+      if (cimg.dataset.src !== card) {
+        cimg.hidden = true; cimg.dataset.src = card;
+        cimg.onload = () => { cimg.hidden = false; };
+        cimg.onerror = () => { cimg.hidden = true; };
+        cimg.src = card;
+      }
+    } else { cimg.hidden = true; cimg.removeAttribute("src"); cimg.dataset.src = ""; }
     $("d-cat").placeholder = it.aiCat ? `AI가 정함: ${it.aiCat}` : "비우면 AI가 정함 (새 카테고리도 가능)";
     $("dreq").hidden = !(s === "question" || s === "draft");
     $("dreq").textContent = s === "question" ? "답변하고 다시 요청" : "초안 요청";
