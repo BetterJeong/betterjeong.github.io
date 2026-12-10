@@ -1,0 +1,56 @@
+# PR마다 글 형식과 사이트 빌드를 검증한다. 배포는 하지 않는다(배포는 기존처럼 master 브랜치 빌드).
+name: 글·사이트 검증
+
+on:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: verify-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: 저장소 가져오기
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Python 준비
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+
+      - name: 글 검사 (형식·주소 규칙·비밀값·확인 표시·중복·바깥 링크)
+        env:
+          BASE_REF: ${{ github.base_ref || 'master' }}
+        run: python scripts/check_posts.py --base "origin/$BASE_REF" --check-links
+
+      - name: 기준 브랜치 소스 준비
+        env:
+          BASE_REF: ${{ github.base_ref || 'master' }}
+        run: git worktree add --detach .ci/base "origin/$BASE_REF"
+
+      - name: 기준 브랜치 빌드 (GitHub Pages와 같은 github-pages gem)
+        uses: actions/jekyll-build-pages@44a6e6beabd48582f863aeeb6cb2151cc1716697 # v1.0.13
+        with:
+          source: .ci/base
+          destination: .ci/base-site
+          verbose: false
+
+      - name: 이 PR 빌드 (GitHub Pages와 같은 github-pages gem)
+        uses: actions/jekyll-build-pages@44a6e6beabd48582f863aeeb6cb2151cc1716697 # v1.0.13
+        with:
+          source: ./
+          destination: .ci/head-site
+          verbose: false
+
+      - name: 주소 보존·내부 링크 검사
+        run: python scripts/compare_sites.py .ci/base-site .ci/head-site
