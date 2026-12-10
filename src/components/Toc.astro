@@ -1,0 +1,64 @@
+---
+// 목차. 넓은 화면에서는 오른쪽에 붙어 있고, 좁은 화면에서는 본문 위에 접어서 보여 준다.
+import type { MarkdownHeading } from 'astro';
+
+interface Props {
+  items: MarkdownHeading[];
+  mobile?: boolean;
+}
+const { items, mobile = false } = Astro.props;
+---
+
+{
+  mobile ? (
+    <details class="toc toc-mobile" data-pagefind-ignore>
+      <summary>목차</summary>
+      <ol>
+        {items.map((h) => (
+          <li class={`l${h.depth}`}>
+            <a href={`#${h.slug}`}>{h.text}</a>
+          </li>
+        ))}
+      </ol>
+    </details>
+  ) : (
+    <nav class="toc toc-side" aria-label="목차" data-pagefind-ignore>
+      <p class="toc-title">목차</p>
+      <ol>
+        {items.map((h) => (
+          <li class={`l${h.depth}`}>
+            <a href={`#${h.slug}`}>{h.text}</a>
+          </li>
+        ))}
+      </ol>
+      <script is:inline>
+        // 지금 읽는 소제목을 목차에서 표시
+        (function () {
+          var links = Array.prototype.slice.call(document.querySelectorAll('.toc-side a'));
+          if (!links.length || !('IntersectionObserver' in window)) return;
+          var byId = {};
+          links.forEach(function (a) {
+            byId[decodeURIComponent(a.getAttribute('href').slice(1))] = a;
+          });
+          var io = new IntersectionObserver(
+            function (entries) {
+              entries.forEach(function (e) {
+                if (!e.isIntersecting) return;
+                links.forEach(function (a) {
+                  a.classList.remove('on');
+                });
+                var a = byId[e.target.id];
+                if (a) a.classList.add('on');
+              });
+            },
+            { rootMargin: '0px 0px -70% 0px' },
+          );
+          Object.keys(byId).forEach(function (id) {
+            var el = document.getElementById(id);
+            if (el) io.observe(el);
+          });
+        })();
+      </script>
+    </nav>
+  )
+}

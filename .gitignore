@@ -1,32 +1,14 @@
-# Vim
+# Astro 빌드 결과·캐시
+dist/
+.astro/
+node_modules/
+npm-debug.log*
+
+# 편집기·OS
 *~
 *.sw[p_]
-
-# Sublime Text
-*.sublime-project
-*.sublime-workspace
-
-# Ruby Gem
-*.gem
-.bundle
-Gemfile.lock
-**/vendor/bundle
-
-# Node.js and NPM
-node_modules
-npm-debug.log*
-package-lock.json
-codekit-config.json
-
-# macOS
 .DS_Store
-
-# Jekyll generated files
-.jekyll-cache
-.jekyll-metadata
-.sass-cache
-_asset_bundler_cache
-_site
+.vscode/
 
 # 개인 글감 메모 (로그 원문·회사 정보가 들어갈 수 있으므로 올리지 않는다. 템플릿만 공유)
 notes/*
@@ -36,3 +18,7 @@ notes/*
 .ci/
 __pycache__/
 *.pyc
+
+# 개인 로컬 설정
+.claude/launch.json
+.claude/settings.local.json

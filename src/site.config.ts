@@ -1,0 +1,73 @@
+// 사이트 전체 설정. 예전 _config.yml이 하던 일을 여기서 한다.
+// url·comments.repo는 바꾸면 검색 노출과 댓글 연결이 끊기므로 그대로 둔다 (AGENTS.md 참고).
+
+export const SITE = {
+  url: 'https://betterjeong.github.io',
+  title: 'Done is better than perfect',
+  name: 'Better Jeong',
+  // 홈 화면 큰 제목 아래 한 줄 소개
+  tagline: '운영체제, 알고리즘, AI 공부와 요즘 소식',
+  description:
+    'Better Jeong의 개발 블로그입니다. 운영체제·컴퓨터 구조·알고리즘·디자인 패턴과 PyTorch·NLP 학습 기록, 개발하며 겪은 문제 해결 과정을 정리합니다.',
+  locale: 'ko-KR',
+  logo: '/assets/images/flower_88x88.png',
+  // 공유 미리보기 기본 이미지 (1200x630)
+  ogImage: '/assets/images/og-default.png',
+
+  author: {
+    name: 'Better Jeong',
+    avatar: '/assets/images/profile/profile_img.jpg',
+    bio: 'Artificial Intelligence Engineer',
+    location: 'Seoul, South Korea',
+    links: [
+      { label: 'GitHub', url: 'https://github.com/BetterJeong' },
+      { label: 'LinkedIn', url: 'https://www.linkedin.com/in/betterjeong/' },
+      { label: 'Instagram', url: 'https://instagram.com/_betterjeong' },
+    ],
+  },
+
+  // utterances 댓글 저장소. 글 주소(pathname)별 이슈에 댓글이 연결되어 있다.
+  comments: {
+    repo: 'BetterJeong/blog-comments',
+    issueTerm: 'pathname',
+  },
+
+  analytics: {
+    gtag: 'G-TG87JJ91Y4',
+  },
+
+  // Google AdSense. client를 비우면 광고 관련 코드가 전혀 나오지 않는다.
+  // slots는 승인 뒤 만든 광고 단위 ID. 비워 두면 그 자리에는 아무것도 나오지 않고 자동 광고만 동작한다.
+  // 특정 글에서 광고를 끄려면 front matter에 ads: false
+  adsense: {
+    client: 'ca-pub-8697540025602768',
+    slots: {
+      list: '', // 홈 목록 중간
+      article: '', // 글 본문 중간
+      sidebar: '', // 글 오른쪽 목차 아래
+    },
+  },
+
+  postsPerPage: 10,
+
+  // 카테고리 색 (pink·teal·purple·amber·blue·green·coral). 없는 카테고리는 이름으로 색이 정해진다.
+  categoryTones: {
+    Info: 'pink',
+    Diary: 'pink',
+    Education: 'pink',
+    AI: 'purple',
+    NLP: 'purple',
+    'Operating System': 'teal',
+    'Computer Architecture': 'blue',
+    'Design Pattern': 'green',
+    Java: 'green',
+    Python: 'green',
+    'C#': 'green',
+    iOS: 'green',
+    React: 'green',
+    Algorithm: 'coral',
+    Baekjoon: 'coral',
+    Programmers: 'coral',
+    Blog: 'amber',
+  } as Record<string, string>,
+} as const;

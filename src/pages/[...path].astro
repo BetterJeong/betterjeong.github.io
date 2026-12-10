@@ -1,0 +1,78 @@
+---
+// 글·옛 주소·일반 페이지를 한곳에서 만든다. 주소 규칙은 src/lib/posts.ts.
+//  - 글:      /<카테고리 소문자>/<YYMMDDNN>/
+//  - 옛 주소:  글 front matter의 redirect_from → 새 주소로 넘겨주는 페이지
+//  - 일반 페이지: _pages/*.md의 permalink (/about/, /privacy/)
+import { getCollection, render } from 'astro:content';
+import Base from '../layouts/Base.astro';
+import PostView from '../components/PostView.astro';
+import { absoluteUrl, getPosts, hasMath, postPath, postUrl, trimSlashes, type Page, type Post } from '../lib/posts';
+
+export async function getStaticPaths() {
+  const posts = await getPosts();
+  const paths: { params: { path: string }; props: Props }[] = [];
+  posts.forEach((post, i) => {
+    paths.push({
+      params: { path: trimSlashes(postPath(post)) },
+      props: { kind: 'post', post, newer: posts[i - 1], older: posts[i + 1] },
+    });
+    for (const from of post.data.redirect_from ?? []) {
+      paths.push({ params: { path: trimSlashes(from) }, props: { kind: 'redirect', to: absoluteUrl(postUrl(post)) } });
+    }
+  });
+  for (const page of await getCollection('pages')) {
+    paths.push({ params: { path: trimSlashes(page.data.permalink) }, props: { kind: 'page', page } });
+  }
+  return paths;
+}
+
+type Props =
+  | { kind: 'post'; post: Post; newer?: Post; older?: Post }
+  | { kind: 'redirect'; to: string }
+  | { kind: 'page'; page: Page };
+
+const props = Astro.props;
+const pageContent = props.kind === 'page' ? await render(props.page) : undefined;
+---
+
+{props.kind === 'post' && <PostView post={props.post} newer={props.newer} older={props.older} />}
+
+{
+  props.kind === 'redirect' && (
+    <html lang="ko">
+      <head>
+        <meta charset="utf-8" />
+        <title>Redirecting…</title>
+        <link rel="canonical" href={props.to} />
+        <script is:inline define:vars={{ to: props.to }}>
+          location = to;
+        </script>
+        <meta http-equiv="refresh" content={`0; url=${props.to}`} />
+        <meta name="robots" content="noindex" />
+      </head>
+      <body>
+        <h1>Redirecting…</h1>
+        <a href={props.to}>Click here if you are not redirected.</a>
+      </body>
+    </html>
+  )
+}
+
+{
+  props.kind === 'page' && pageContent && (
+    <Base
+      title={props.page.data.title || undefined}
+      description={props.page.data.description}
+      path={`/${trimSlashes(props.page.data.permalink)}/`}
+      noindex={props.page.data.noindex}
+      math={hasMath(props.page)}
+    >
+      <article class="page wrap">
+        {props.page.data.title && <h1 class="page-title">{props.page.data.title}</h1>}
+        <div class="prose">
+          <pageContent.Content />
+        </div>
+      </article>
+    </Base>
+  )
+}

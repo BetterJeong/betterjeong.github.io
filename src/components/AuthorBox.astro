@@ -1,0 +1,16 @@
+---
+// 글 아래 글쓴이 소개 (검색엔진이 글쓴이를 알아보는 데도 도움이 된다)
+import { SITE } from '../site.config';
+const { author } = SITE;
+---
+
+<aside class="author-box" data-pagefind-ignore>
+  <img src={author.avatar} alt="" width="56" height="56" loading="lazy" />
+  <div>
+    <p class="author-name"><a href="/about/" rel="author">{author.name}</a></p>
+    <p class="author-bio">{author.bio} · {author.location}</p>
+    <p class="author-links">
+      {author.links.map((l) => <a href={l.url} rel="me noopener" target="_blank">{l.label}</a>)}
+    </p>
+  </div>
+</aside>

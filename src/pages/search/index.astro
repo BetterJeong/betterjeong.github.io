@@ -1,0 +1,25 @@
+---
+// 검색: 빌드 뒤 Pagefind가 만든 색인(/pagefind/)으로 브라우저에서 찾는다. 서버가 필요 없다.
+import Base from '../../layouts/Base.astro';
+---
+
+<Base title="검색" description="Better Jeong 블로그 글 검색" path="/search/" noindex ads={false}>
+  <div class="wrap">
+    <section class="intro intro-small">
+      <h1 class="list-title">검색</h1>
+    </section>
+    <div id="search" class="search-box">
+      <p class="search-note">검색 상자를 불러오는 중이에요. 계속 이 문구가 보이면 빌드(npm run build) 후 미리보기에서 확인해 주세요.</p>
+    </div>
+  </div>
+  <link rel="stylesheet" href="/pagefind/pagefind-ui.css" />
+  <script is:inline src="/pagefind/pagefind-ui.js"></script>
+  <script is:inline>
+    if (window.PagefindUI) {
+      document.querySelector('.search-note')?.remove();
+      var ui = new PagefindUI({ element: '#search', showSubResults: true, showImages: false, resetStyles: false });
+      var q = new URLSearchParams(location.search).get('q');
+      if (q) ui.triggerSearch(q);
+    }
+  </script>
+</Base>

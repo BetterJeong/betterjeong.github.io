@@ -1,0 +1,41 @@
+---
+// utterances 댓글. 글 주소(pathname)로 BetterJeong/blog-comments 이슈와 연결되므로 주소가 같으면 기존 댓글이 그대로 보인다.
+// 화면 가까이 내려왔을 때 불러와 첫 화면을 가볍게 한다.
+import { SITE } from '../site.config';
+import Icon from './Icon.astro';
+const { repo, issueTerm } = SITE.comments;
+---
+
+<section class="comments" data-pagefind-ignore>
+  <h2 class="comments-title"><Icon name="message" size={18} /> 댓글</h2>
+  <div class="comments-box" data-repo={repo} data-term={issueTerm}></div>
+  <script is:inline>
+    (function () {
+      var box = document.querySelector('.comments-box');
+      if (!box) return;
+      function load() {
+        if (box.dataset.loaded) return;
+        box.dataset.loaded = '1';
+        var s = document.createElement('script');
+        s.src = 'https://utteranc.es/client.js';
+        s.async = true;
+        s.crossOrigin = 'anonymous';
+        s.setAttribute('repo', box.dataset.repo);
+        s.setAttribute('issue-term', box.dataset.term);
+        s.setAttribute('theme', 'preferred-color-scheme');
+        box.appendChild(s);
+      }
+      if (!('IntersectionObserver' in window)) return load();
+      var io = new IntersectionObserver(
+        function (entries) {
+          if (entries.some(function (e) { return e.isIntersecting; })) {
+            io.disconnect();
+            load();
+          }
+        },
+        { rootMargin: '600px 0px' },
+      );
+      io.observe(box);
+    })();
+  </script>
+</section>

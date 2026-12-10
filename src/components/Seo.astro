@@ -1,0 +1,97 @@
+---
+// 검색엔진·AI 검색·공유 미리보기용 <head> 정보. 예전 _includes/seo.html을 옮겼다.
+import { SITE } from '../site.config';
+import { absoluteUrl, categoryOf, type Post } from '../lib/posts';
+import { formatIso } from '../lib/dates';
+
+export interface SeoProps {
+  title?: string;
+  description?: string;
+  /** 인코딩된 경로 (예: /operating%20system/25072401/) */
+  path: string;
+  image?: string;
+  post?: Post;
+  noindex?: boolean;
+  pageNumber?: number;
+  prevPage?: string;
+  nextPage?: string;
+}
+
+const { title, description = SITE.description, path, image, post, noindex, pageNumber, prevPage, nextPage } =
+  Astro.props as SeoProps;
+
+const canonical = absoluteUrl(path);
+let fullTitle = title ? `${title} - ${SITE.title}` : SITE.title;
+if (pageNumber && pageNumber > 1) fullTitle += ` - 페이지 ${pageNumber}`;
+
+const ogImage = absoluteUrl(image ?? post?.data.header?.og_image ?? post?.data.header?.teaser ?? SITE.ogImage);
+const aboutUrl = absoluteUrl('/about/');
+const homeUrl = absoluteUrl('/');
+
+const graph: Record<string, unknown>[] = [
+  {
+    '@type': 'Person',
+    '@id': `${aboutUrl}#person`,
+    name: SITE.author.name,
+    url: aboutUrl,
+    image: absoluteUrl(SITE.author.avatar),
+    sameAs: SITE.author.links.map((l) => l.url),
+  },
+  {
+    '@type': 'WebSite',
+    '@id': `${homeUrl}#website`,
+    url: homeUrl,
+    name: SITE.title,
+    description: SITE.description,
+    inLanguage: SITE.locale,
+    publisher: { '@id': `${aboutUrl}#person` },
+  },
+];
+if (post) {
+  graph.push({
+    '@type': 'BlogPosting',
+    '@id': `${canonical}#article`,
+    mainEntityOfPage: canonical,
+    url: canonical,
+    headline: post.data.title,
+    description,
+    inLanguage: SITE.locale,
+    datePublished: formatIso(post.data.date),
+    dateModified: formatIso(post.data.last_modified_at ?? post.data.date),
+    articleSection: categoryOf(post),
+    image: ogImage,
+    author: { '@type': 'Person', name: SITE.author.name, url: aboutUrl },
+    publisher: { '@type': 'Person', name: SITE.author.name, url: aboutUrl },
+    isPartOf: { '@id': `${homeUrl}#website` },
+  });
+}
+const jsonLd = JSON.stringify({ '@context': 'https://schema.org', '@graph': graph }).replace(/</g, '\\u003c');
+---
+
+<title>{fullTitle}</title>
+<meta name="description" content={description} />
+<link rel="canonical" href={canonical} />
+<meta name="author" content={SITE.author.name} />
+<meta name="robots" content={noindex ? 'noindex, follow' : 'max-image-preview:large'} />
+
+<meta property="og:type" content={post ? 'article' : 'website'} />
+<meta property="og:locale" content="ko_KR" />
+<meta property="og:site_name" content={SITE.title} />
+<meta property="og:title" content={title || SITE.title} />
+<meta property="og:url" content={canonical} />
+<meta property="og:description" content={description} />
+<meta property="og:image" content={ogImage} />
+<meta name="twitter:card" content="summary_large_image" />
+{
+  post && (
+    <>
+      <meta property="article:author" content={SITE.author.name} />
+      <meta property="article:published_time" content={formatIso(post.data.date)} />
+      <meta property="article:modified_time" content={formatIso(post.data.last_modified_at ?? post.data.date)} />
+      <meta property="article:section" content={categoryOf(post)} />
+    </>
+  )
+}
+{prevPage && <link rel="prev" href={absoluteUrl(prevPage)} />}
+{nextPage && <link rel="next" href={absoluteUrl(nextPage)} />}
+<script type="application/ld+json" is:inline set:html={jsonLd} />

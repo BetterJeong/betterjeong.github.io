@@ -1,0 +1,119 @@
+---
+// 글 페이지
+import { render } from 'astro:content';
+import Base from '../layouts/Base.astro';
+import Toc from './Toc.astro';
+import AuthorBox from './AuthorBox.astro';
+import Comments from './Comments.astro';
+import Icon from './Icon.astro';
+import {
+  categoryOf,
+  categoryUrl,
+  hasMath,
+  postDescription,
+  postUrl,
+  readingMinutes,
+  toneOf,
+  type Post,
+} from '../lib/posts';
+import { formatDot, sameDay } from '../lib/dates';
+
+interface Props {
+  post: Post;
+  newer?: Post;
+  older?: Post;
+}
+const { post, newer, older } = Astro.props;
+const { Content, headings } = await render(post);
+const category = categoryOf(post);
+// 본문에서 가장 큰 소제목 단계와 그 아래 단계까지 목차에 넣는다 (# 소제목을 쓴 예전 글도 있다)
+const top = Math.min(...headings.map((h) => h.depth), 6);
+const tocItems = headings.filter((h) => h.depth === top || h.depth === top + 1).map((h) => ({ ...h, depth: h.depth - top + 1 }));
+const showToc = tocItems.length >= 3;
+const modified = post.data.last_modified_at;
+---
+
+<Base
+  title={post.data.title}
+  description={postDescription(post)}
+  path={postUrl(post)}
+  post={post}
+  math={hasMath(post)}
+  ads={post.data.ads !== false}
+>
+  <div class={`post-layout wrap-wide${showToc ? ' with-toc' : ''}`}>
+    <article class="post">
+      <header class="post-head">
+        <a class={`cat-pill tone-${toneOf(category)}`} href={categoryUrl(category)}>{category}</a>
+        <h1 class="post-title">{post.data.title}</h1>
+        <p class="post-meta">
+          <time datetime={post.data.date.toISOString()}>{formatDot(post.data.date)}</time>
+          {
+            modified && !sameDay(modified, post.data.date) && (
+              <span>
+                수정 <time datetime={modified.toISOString()}>{formatDot(modified)}</time>
+              </span>
+            )
+          }
+          <span>{readingMinutes(post)}분 읽기</span>
+        </p>
+      </header>
+
+      {showToc && <Toc items={tocItems} mobile />}
+
+      <div class="prose" data-pagefind-body>
+        <Content />
+        {
+          post.data.ai_assisted && (
+            <p class="ai-note">
+              이 글은 작성자가 직접 겪은 내용과 자료를 바탕으로 AI의 도움을 받아 초안을 만들고, 작성자가 내용과 코드를
+              확인·수정해 발행했습니다.
+            </p>
+          )
+        }
+      </div>
+
+      <AuthorBox />
+
+      <nav class="post-nav" aria-label="이전 글, 다음 글">
+        {
+          older ? (
+            <a class="post-nav-item" href={postUrl(older)} rel="prev">
+              <span class="post-nav-label">
+                <Icon name="arrow-left" size={14} /> 이전 글
+              </span>
+              <span class="post-nav-title">{older.data.title}</span>
+            </a>
+          ) : (
+            <span />
+          )
+        }
+        {
+          newer ? (
+            <a class="post-nav-item next" href={postUrl(newer)} rel="next">
+              <span class="post-nav-label">
+                다음 글 <Icon name="arrow-right" size={14} />
+              </span>
+              <span class="post-nav-title">{newer.data.title}</span>
+            </a>
+          ) : (
+            <span />
+          )
+        }
+      </nav>
+
+      <Comments />
+    </article>
+
+    {
+      showToc && (
+        <aside class="post-aside">
+          <div class="aside-sticky">
+            <Toc items={tocItems} />
+            <div class="ad-anchor" data-ad="sidebar" aria-hidden="true" />
+          </div>
+        </aside>
+      )
+    }
+  </div>
+</Base>

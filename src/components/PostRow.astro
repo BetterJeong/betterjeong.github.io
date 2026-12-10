@@ -1,0 +1,22 @@
+---
+// 목록 한 줄: 색 점 · 제목(+짧은 부제) · 카테고리 · 날짜
+import { categoryOf, categoryUrl, postUrl, toneOf, type Post } from '../lib/posts';
+import { formatDot } from '../lib/dates';
+
+interface Props {
+  post: Post;
+  showCategory?: boolean;
+}
+const { post, showCategory = true } = Astro.props;
+const category = categoryOf(post);
+---
+
+<li class={`post-row tone-${toneOf(category)}`}>
+  <span class="dot" aria-hidden="true"></span>
+  <div class="row-main">
+    <a class="row-title" href={postUrl(post)}>{post.data.title}</a>
+    {post.data.excerpt && <p class="row-excerpt">{post.data.excerpt}</p>}
+  </div>
+  {showCategory && <a class="row-cat" href={categoryUrl(category)}>{category}</a>}
+  <time class="row-date" datetime={post.data.date.toISOString()}>{formatDot(post.data.date)}</time>
+</li>
