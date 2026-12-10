@@ -2,6 +2,7 @@
 title: ""
 permalink: /about/
 layout: single
+description: "나은정(Better Jeong) 소개. AI 엔지니어로 일하며 백엔드·컴퓨터 비전 소프트웨어를 개발해 온 경력과 논문, 활동을 정리했습니다."
 ---
 <center><img src="/assets/images/about/about_img.jpg" width="400" margin="2px"></center>  
 
@@ -20,19 +21,25 @@ layout: single
 
 ### EDUCATION
 **Hansung University, Seoul, South Korea**  
-B.S. Candidate in Computer Science and Engineering  
+B.S. in Computer Science and Engineering  
+2021.03. ~ 2025.02.  
 
 GPA: 4.11/4.5  
 
 ### WORK EXPERIENCE
 
-**[IDMATE 🔗](http://idmate.kr/)**  
+**노블로지스(주)**  
+Artificial Intelligence Engineer  
+2026.11. ~ present.  
+
+**KT ITO KOS 오더 운영개발 (프리랜서)**  
 Backend Developer  
-KT MVNE 플랫폼 운영을 위한 백엔드 소프트웨어 및 서버 시스템 개발  
-2024.07. ~ present.  
+KOS 오더 시스템 운영 개발 (KOS 고객, DevOps 등)  
+Spring Framework, MyBatis  
+2026.02. ~ 2026.10.  
 
 **[DeepSeers 🔗](https://deepseers.com/)**  
-Vision Software Engineer  
+Computer Vision Software Engineer  
 반도체 소자 생산을 위한 인공지능 기반 스마트 제조 공정 장비 관련 기술 개발  
 2024.07. ~ 2025.08.  
 
@@ -44,7 +51,7 @@ Undergraduate Researcher
 
 **[한성대학교 정보전산원 정보화팀 HSD 3기 🔗](https://hansung.ac.kr/info/8632/subview.do)**  
 Backend Developer   
-교내 셔틀버스 앱 서버 유지 보수 및 추가 개발  
+한성대학교 스쿨버스 API 유지 보수 및 추가 개발  
 2022.01. ~ 2023.08.  
 
 ### PUBLICATIONS AND PRESENTATIONS
