@@ -1,0 +1,422 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>블로그 글감 노트</title>
+<meta name="claude:search" content="블로그에 올릴 글 주제를 적어 두는 노트. 주제 한 줄만 적고 초안 요청을 누르면 매일 아침 예약 작업이 자료를 찾아 글을 쓰고 카테고리를 정해 초안 PR을 만든다. 밝은 회색 바탕에 흰 카드, 위쪽에 주제 입력 칸, 그 아래 대기 중, 확인 필요, PR 생성됨, 완료 단계별 개수와 요청 목록, 오른쪽에 선택한 요청 내용이 있다. 요청 접수함이나 할 일 목록처럼 쓰는 도구.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@700;800&family=Noto+Sans+KR:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday work tool, calm and exact
+   IDEA a request inbox: type a topic, it moves 대기 중 -> 확인 필요 / PR 생성됨 -> 완료
+   PICTURE white cards on a pale grey desk: topic box, four status tiles, list beside the open request
+   COLOUR pale grey ground, white cards, near-black ink, one blue accent, tinted status chips
+   TYPE Red Hat Display for counts + Noto Sans KR at 14px for everything else
+   LAYOUT laptop: topic box, tiles, list 2/5 left, detail 3/5 right; phone: stacked */
+:root{color-scheme:light;--bg:#f6f7f9;--card:#fff;--line:#e5e8ed;--line2:#cfd5de;--ink:#1c1f25;--mute:#6a7180;--soft:#f3f5f8;--acc:#3056d3;--acc2:#2546b5;--accs:#eef2fd;--red:#cf3f27}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:14px/1.6 "Noto Sans KR",system-ui,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
+.wrap{max-width:1040px;margin:0 auto;padding:28px 20px 48px}
+h1{font:700 22px/1.3 "Noto Sans KR",sans-serif;letter-spacing:-.01em;margin:0 0 4px}
+.lede{color:var(--mute);margin:0 0 18px;font-size:13.5px}
+.lede b{color:var(--ink);font-weight:600}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:0 1px 2px rgba(16,24,40,.04)}
+.ask{padding:16px}
+.ask label.big{display:block;font-weight:600;font-size:13.5px;margin-bottom:8px}
+.qrow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px}
+.qin{position:relative}
+.qin input{font-size:15px;height:44px;padding:0 76px 0 14px}
+.qin .mic{position:absolute;right:7px;top:50%;transform:translateY(-50%)}
+details{margin-top:10px}
+summary{cursor:pointer;color:var(--mute);font-size:13px;width:max-content;max-width:100%}
+summary:hover{color:var(--ink)}
+summary:focus-visible{outline:2px solid var(--acc);outline-offset:2px;border-radius:4px}
+.more{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:10px;margin-top:10px}
+.pipe{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:14px 0 22px}
+.stage{all:unset;box-sizing:border-box;cursor:pointer;display:flex;flex-direction:column;gap:2px;padding:11px 14px;background:var(--card);border:1px solid var(--line);border-radius:12px}
+.stage:hover{border-color:var(--line2)}
+.stage .lab{display:flex;align-items:center;gap:6px;font-size:12.5px;color:var(--mute);word-break:keep-all}
+.stage .lab::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--c);flex:none}
+.stage b{font:800 22px/1.15 "Red Hat Display",sans-serif;font-variant-numeric:tabular-nums}
+.stage[aria-pressed=true]{border-color:var(--acc);background:var(--accs)}
+.stage:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.main{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr);gap:18px;align-items:start}
+.listhead{display:flex;align-items:baseline;gap:6px;margin:0 2px 10px}
+h2{font:600 15px/1.35 "Noto Sans KR",sans-serif;margin:0}
+.listhead small{color:var(--mute);font-size:13px}
+.btn{font:500 13.5px/1 "Noto Sans KR",sans-serif;height:36px;padding:0 14px;border-radius:9px;border:1px solid var(--line2);background:#fff;color:var(--ink);cursor:pointer;white-space:nowrap}
+.btn:hover{background:var(--soft)}
+.btn:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.btn.go{background:var(--acc);border-color:var(--acc);color:#fff;font-weight:600}
+.btn.go:hover{background:var(--acc2)}
+.btn.big{height:44px;padding:0 18px;font-size:14px}
+.btn.warn{color:var(--red);border-color:#efc9c1}
+.btn.warn:hover{background:#fdf3f1}
+.btn.ghost{border-color:transparent;color:var(--mute)}
+.btn[disabled]{opacity:.5;cursor:default}
+.items{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.item{all:unset;box-sizing:border-box;display:grid;gap:5px;width:100%;padding:12px 14px;border-radius:12px;border:1px solid var(--line);background:var(--card);cursor:pointer}
+.item:hover{border-color:var(--line2)}
+.item[aria-current=true]{border-color:var(--acc);background:#f8faff}
+.item:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.item .t{font-weight:600;font-size:14px;line-height:1.45;overflow-wrap:anywhere}
+.meta{display:flex;gap:6px 8px;flex-wrap:wrap;align-items:center;font-size:12.5px;color:var(--mute)}
+.chip{display:inline-block;padding:1px 8px;border-radius:999px;font-size:11.5px;font-weight:600;line-height:1.7;white-space:nowrap;background:var(--c);color:var(--on)}
+.empty{padding:18px;border:1px dashed var(--line2);border-radius:12px;color:var(--mute);font-size:13.5px;background:var(--card)}
+.card{padding:18px 20px}
+.cardhead{display:flex;justify-content:space-between;gap:10px;align-items:center;margin-bottom:12px}
+.box{border-radius:10px;padding:10px 12px;margin-bottom:12px;white-space:pre-wrap;font-size:13.5px;background:#fff8e6;color:#4d3b00}
+.box .h{display:block;font-weight:600;font-size:12.5px;margin-bottom:2px;color:#7a5c00}
+.box.pr{background:var(--accs);color:var(--ink)}
+.box.pr .h{color:var(--acc2)}
+.box a{color:var(--acc2);overflow-wrap:anywhere}
+.f{display:grid;gap:5px;margin-bottom:12px}
+.f label{font-weight:600;font-size:13px}
+.f .lab{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.hint{color:var(--mute);font-size:12.5px}
+input,textarea{font:14px/1.55 "Noto Sans KR",sans-serif;color:var(--ink);background:#fff;border:1px solid var(--line2);border-radius:9px;padding:8px 11px;width:100%}
+textarea{resize:vertical}
+input::placeholder,textarea::placeholder{color:#9aa1ac}
+input:focus,textarea:focus{outline:none;border-color:var(--acc);box-shadow:0 0 0 3px rgba(48,86,211,.15)}
+.mic{all:unset;box-sizing:border-box;cursor:pointer;display:inline-flex;align-items:center;font-size:12px;color:var(--mute);padding:0 10px;height:28px;border-radius:999px;border:1px solid var(--line);background:#fff}
+.mic:hover{color:var(--ink)}
+.mic[hidden]{display:none}
+.mic[aria-pressed=true]{color:#fff;background:var(--red);border-color:var(--red)}
+.mic:focus-visible{outline:2px solid var(--acc)}
+.actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center;padding-top:4px}
+.actions .sp{flex:1}
+.msg{font-size:13px;color:var(--acc2);min-height:1.4em;margin:8px 0 0}
+.confirm{display:none;gap:8px;align-items:center;flex-wrap:wrap;margin-top:10px;padding:10px 12px;border-radius:10px;background:#fdf3f1;font-size:13.5px}
+.confirm.on{display:flex}
+.nv{border:1px solid var(--line);border-radius:12px;padding:12px 14px 14px;margin-bottom:16px;background:#fbfcfd}
+.nvhead{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px}
+.nvhead h3{font:600 14px/1.3 "Noto Sans KR",sans-serif;margin:0;display:flex;align-items:center;gap:7px}
+.nvhead h3::before{content:"N";display:inline-grid;place-items:center;width:18px;height:18px;border-radius:5px;background:#03c75a;color:#fff;font:800 11px/1 "Red Hat Display",sans-serif}
+.warn{font-size:12px;font-weight:600;color:#8a5a00;background:#fff3cd;border-radius:999px;padding:1px 9px}
+.nvrow{display:grid;grid-template-columns:40px minmax(0,1fr) auto;gap:8px;align-items:center;margin-bottom:8px}
+.nvrow>span{font-size:12.5px;color:var(--mute);font-weight:600}
+.nvval{font-size:13.5px;padding:7px 10px;border:1px solid var(--line);border-radius:9px;background:#fff;overflow-wrap:anywhere}
+.nvbody{font:13.5px/1.65 "Noto Sans KR",sans-serif;height:220px;background:#fff;margin-bottom:8px}
+.btn.sm{height:32px;padding:0 12px;font-size:13px}
+.btn.copied{border-color:#03c75a;color:#03813c}
+.help h2{margin-bottom:10px}
+.help ol{margin:0 0 14px;padding-left:1.25em;font-size:13.5px}
+.help li{margin-bottom:5px}
+.help li::marker{color:var(--mute)}
+.help p{margin:0 0 8px;font-size:13.5px}
+.help .ex{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 14px;padding:0;list-style:none}
+.help .ex li{margin:0;padding:4px 10px;border-radius:999px;background:var(--soft);font-size:12.5px;color:#3d4350}
+@media(max-width:820px){.main{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:560px){.nvrow{grid-template-columns:minmax(0,1fr) auto}.nvrow>span{display:none}.wrap{padding:20px 14px 40px}.qrow{grid-template-columns:minmax(0,1fr)}.more{grid-template-columns:minmax(0,1fr)}.pipe{gap:6px}.stage{padding:9px 10px}.stage .lab{font-size:11.5px;gap:5px}.stage b{font-size:19px}.card{padding:16px}}
+@media(prefers-reduced-motion:no-preference){.item,.btn,.stage,input,textarea{transition:border-color .15s,background-color .15s,box-shadow .15s}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>블로그 글감 노트</h1>
+    <p class="lede">주제만 적으면 매일 아침 AI가 자료를 찾아 글을 쓰고 <b>초안 PR</b>을 올려요. 하루 최대 3개, 검토하고 병합하면 블로그에 게시돼요.</p>
+    <form class="panel ask" id="qform" autocomplete="off">
+      <label class="big" for="q-title">어떤 글을 올릴까요?</label>
+      <div class="qrow">
+        <div class="qin"><input id="q-title" maxlength="200" placeholder="예: 치이카와 맥도날드 해피밀 2차"><button class="mic" type="button" data-for="q-title" hidden aria-pressed="false">말하기</button></div>
+        <button class="btn go big" type="submit" id="qbtn">초안 요청</button>
+      </div>
+      <details id="qmore">
+        <summary>카테고리·메모 더하기 (선택)</summary>
+        <div class="more">
+          <div class="f"><label for="q-cat">카테고리</label><input id="q-cat" list="cats" maxlength="40" placeholder="비우면 AI가 정함"></div>
+          <div class="f"><div class="lab"><label for="q-memo">메모</label><button class="mic" type="button" data-for="q-memo" hidden aria-pressed="false">말하기</button></div><textarea id="q-memo" rows="3" placeholder="강조할 점, 참고 링크, 직접 겪은 내용 등 있으면"></textarea></div>
+        </div>
+      </details>
+      <p class="msg" id="qmsg" role="status"></p>
+    </form>
+  </header>
+
+  <div class="pipe" id="pipe" role="group" aria-label="단계별 요청 수">
+    <button class="stage" data-s="ready" style="--c:#14a3a8" aria-pressed="false" type="button"><span class="lab">대기 중</span><b id="n-ready">0</b></button>
+    <button class="stage" data-s="question" style="--c:#e0a100" aria-pressed="false" type="button"><span class="lab">확인 필요</span><b id="n-question">0</b></button>
+    <button class="stage" data-s="pr" style="--c:#3056d3" aria-pressed="false" type="button"><span class="lab">PR 생성됨</span><b id="n-pr">0</b></button>
+    <button class="stage" data-s="done" style="--c:#9aa1ad" aria-pressed="false" type="button"><span class="lab">완료</span><b id="n-done">0</b></button>
+  </div>
+
+  <main class="main">
+    <section aria-labelledby="lh">
+      <div class="listhead"><h2 id="lh">요청 목록</h2><small id="ftitle"></small></div>
+      <ul class="items" id="items"><li class="empty">목록을 불러오는 중이에요.</li></ul>
+    </section>
+
+    <section class="panel card" aria-label="요청 내용">
+      <div id="help" class="help">
+        <h2>이렇게 처리돼요</h2>
+        <ol>
+          <li>매일 오전 8시쯤, 대기 중인 주제를 먼저 들어온 순서로 최대 3개 가져가요.</li>
+          <li>최신 기사와 공식 발표를 찾아 확인하고, 출처를 붙여 블로그 말투로 정리해요. 다른 글을 그대로 옮기지 않아요.</li>
+          <li>카테고리는 기존 것 중 맞는 걸 고르고, 없으면 새로 만들어요.</li>
+          <li>초안 PR을 올리고 여기에 링크를 남겨요. 검토하고 병합하면 게시돼요.</li>
+        </ol>
+        <p><b>확인 필요</b>로 바뀌면 주제가 모호하거나 믿을 만한 자료가 없는 경우예요. 질문을 보고 메모에 답한 뒤 다시 요청해 주세요.</p>
+        <p class="hint">검색에 잘 걸리는 주제 예시</p>
+        <ul class="ex">
+          <li>치이카와 신상 굿즈 출시 일정</li>
+          <li>이번 주 발표된 AI 모델 정리</li>
+          <li>Spring Boot 새 버전 달라진 점</li>
+        </ul>
+        <p class="hint">예약 작업은 Claude 앱이 켜져 있고 컴퓨터가 깨어 있을 때 돌아요. 급하면 앱의 예약 작업 화면에서 지금 실행을 누르세요.</p>
+      </div>
+
+      <div id="detail" hidden>
+        <div class="cardhead"><h2>요청 내용</h2><span id="curchip"></span></div>
+        <div class="box" id="dq" hidden></div>
+        <div class="box pr" id="dpr" hidden></div>
+        <section class="nv" id="nv" hidden aria-labelledby="nvh">
+          <div class="nvhead"><h3 id="nvh">네이버용 원고</h3><span class="warn" id="nvwarn" hidden></span></div>
+          <div class="nvrow"><span>제목</span><div class="nvval" id="nv-title"></div><button class="btn sm" type="button" data-copy="title">복사</button></div>
+          <div class="nvrow"><span>본문</span><span class="hint">아래 내용을 네이버 에디터에 붙여 넣어요</span><button class="btn sm go" type="button" data-copy="body">본문 복사</button></div>
+          <textarea class="nvbody" id="nv-body" readonly></textarea>
+          <div class="nvrow"><span>태그</span><div class="nvval" id="nv-tags"></div><button class="btn sm" type="button" data-copy="tags">복사</button></div>
+          <p class="hint" id="nvmsg">붙여 넣은 뒤 사진만 직접 넣으면 돼요. [확인 필요] 표시는 확인하고 지운 다음 발행해 주세요.</p>
+        </section>
+        <form id="dform" autocomplete="off">
+          <div class="f"><label for="d-title">주제</label><input id="d-title" maxlength="200"></div>
+          <div class="f"><label for="d-cat">카테고리</label><input id="d-cat" list="cats" maxlength="40" placeholder="비우면 AI가 정함 (새 카테고리도 가능)"></div>
+          <div class="f"><div class="lab"><label for="d-memo">메모</label><button class="mic" type="button" data-for="d-memo" hidden aria-pressed="false">말하기</button></div><textarea id="d-memo" rows="4" placeholder="강조할 점, 참고 링크, AI 질문에 대한 답 등"></textarea></div>
+          <div class="actions">
+            <button class="btn go" type="button" id="dreq" hidden>다시 요청</button>
+            <button class="btn" type="button" id="ddone" hidden>완료로 표시</button>
+            <button class="btn" type="button" id="dsave">저장</button>
+            <button class="btn" type="button" id="dhold" hidden>요청 취소</button>
+            <span class="sp"></span>
+            <button class="btn warn" type="button" id="ddel">삭제</button>
+            <button class="btn ghost" type="button" id="dclose">닫기</button>
+          </div>
+          <div class="confirm" id="confirm"><span>이 요청을 지울까요? 되돌릴 수 없어요.</span><button class="btn warn" type="button" id="delyes">삭제</button><button class="btn" type="button" id="delno">취소</button></div>
+          <p class="msg" id="dmsg" role="status"></p>
+        </form>
+      </div>
+    </section>
+  </main>
+</div>
+
+<datalist id="cats"><option value="AI"><option value="Algorithm"><option value="Baekjoon"><option value="Blog"><option value="C#"><option value="Computer Architecture"><option value="Design Pattern"><option value="Diary"><option value="Education"><option value="Goods"><option value="iOS"><option value="Java"><option value="NLP"><option value="Operating System"><option value="Programmers"><option value="Python"><option value="React"></datalist>
+
+<script>
+{
+  const ST = {ready:["대기 중","#dcf3f3","#0b5a5e"],question:["확인 필요","#fff0c2","#614600"],pr:["PR 생성됨","#e3e9fc","#1f3a9e"],done:["완료","#eceef2","#4a515c"],draft:["보관","#f0f1f3","#4f5661"]};
+  const STAGES = ["ready","question","pr","done"];
+  const $ = id => document.getElementById(id);
+  const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c]));
+  const fmt = ms => { if (!ms) return ""; const d = new Date(ms); const p = n => String(n).padStart(2,"0"); return `${d.getMonth()+1}/${d.getDate()} ${p(d.getHours())}:${p(d.getMinutes())}`; };
+  const stOf = x => ST[x.status] ? x.status : "draft";
+  const chip = s => `<span class="chip" style="--c:${ST[s][1]};--on:${ST[s][2]}">${ST[s][0]}</span>`;
+  const catOf = x => x.cat || x.aiCat || "카테고리 자동";
+  let db = null, items = [], cur = null, filter = null, dict = null, dictBtn = null, busy = false, loaded = false;
+
+  const say = (id, t) => { $(id).textContent = t || ""; };
+  const curItem = () => items.find(x => x.id === cur) || null;
+  const newId = now => "i" + now.toString(36) + Math.random().toString(36).slice(2, 6);
+  function queuePos(it) {
+    const q = items.filter(x => x.status === "ready").sort((a,b) => (a.updatedAt||0) - (b.updatedAt||0));
+    const i = q.findIndex(x => x.id === it.id);
+    return i < 0 ? 0 : i + 1;
+  }
+  const queueText = n => n <= 3 ? `순번 ${n} · 다음 실행에서 처리` : `순번 ${n} · ${Math.ceil(n / 3)}번째 실행에서 처리`;
+
+  function renderCounts() {
+    for (const s of STAGES) $("n-"+s).textContent = items.filter(x => stOf(x) === s).length;
+    for (const b of document.querySelectorAll(".stage")) b.setAttribute("aria-pressed", String(b.dataset.s === filter));
+    $("ftitle").textContent = filter ? "· " + ST[filter][0] : "";
+  }
+  function renderList() {
+    if (!loaded) return;
+    const ul = $("items");
+    const list = items.filter(x => !filter || stOf(x) === filter).sort((a,b) => (b.updatedAt||0) - (a.updatedAt||0));
+    if (!list.length) {
+      ul.innerHTML = `<li class="empty">${filter ? "이 단계의 요청이 없어요." : "아직 요청이 없어요. 위 칸에 올리고 싶은 주제를 적어 보세요."}</li>`;
+      return;
+    }
+    ul.innerHTML = list.map(x => {
+      const s = stOf(x);
+      const extra = s === "ready" ? `<span>${queueText(queuePos(x))}</span>` : `<span>${fmt(x.updatedAt)}</span>`;
+      return `<li><button class="item" type="button" data-id="${esc(x.id)}" aria-current="${x.id === cur}">
+        <span class="t">${esc(x.title || "(주제 없음)")}</span>
+        <span class="meta">${chip(s)}<span>${esc(catOf(x))}</span>${extra}</span></button></li>`;
+    }).join("");
+  }
+  function renderDetail() {
+    const it = curItem();
+    $("help").hidden = !!it;
+    $("detail").hidden = !it;
+    if (!it) return;
+    const s = stOf(it);
+    $("curchip").innerHTML = chip(s);
+    const q = $("dq");
+    q.textContent = "";
+    if (it.questions) { const h = document.createElement("span"); h.className = "h"; h.textContent = "AI 질문"; q.append(h, it.questions); }
+    if (it.aiNote) { const h = document.createElement("span"); h.className = "h"; h.textContent = "AI 메모"; if (it.questions) q.append("\n\n"); q.append(h, it.aiNote); }
+    q.hidden = !(it.questions || it.aiNote);
+    const pr = $("dpr");
+    pr.hidden = !it.prUrl; pr.textContent = "";
+    if (it.prUrl) {
+      const h = document.createElement("span"); h.className = "h"; h.textContent = "초안 PR"; pr.append(h);
+      if (/^https:\/\/github\.com\//.test(it.prUrl)) { const a = document.createElement("a"); a.href = it.prUrl; a.textContent = it.prUrl.replace(/^https:\/\/github\.com\//, ""); a.target = "_blank"; a.rel = "noopener"; pr.append(a); }
+      else pr.append(it.prUrl);
+    }
+    const nv = $("nv");
+    nv.hidden = !it.naverBody;
+    if (it.naverBody) {
+      $("nv-title").textContent = it.naverTitle || it.title || "";
+      $("nv-body").value = it.naverBody;
+      $("nv-tags").textContent = it.naverTags || "";
+      const n = (it.naverBody.match(/\[확인 필요/g) || []).length;
+      $("nvwarn").hidden = !n; $("nvwarn").textContent = `확인 필요 ${n}곳`;
+    }
+    $("d-cat").placeholder = it.aiCat ? `AI가 정함: ${it.aiCat}` : "비우면 AI가 정함 (새 카테고리도 가능)";
+    $("dreq").hidden = !(s === "question" || s === "draft");
+    $("dreq").textContent = s === "question" ? "답변하고 다시 요청" : "초안 요청";
+    $("dhold").hidden = s !== "ready";
+    $("ddone").hidden = s !== "pr";
+    for (const id of ["dsave","dreq","dhold","ddone","ddel"]) $(id).disabled = busy;
+  }
+  function renderAll() { renderCounts(); renderList(); renderDetail(); }
+
+  function open(id) {
+    cur = id;
+    const it = curItem();
+    if (it) { $("d-title").value = it.title || ""; $("d-cat").value = it.cat || ""; $("d-memo").value = it.memo || ""; }
+    $("confirm").classList.remove("on");
+    say("dmsg", "");
+    renderAll();
+    if (it && matchMedia("(max-width:820px)").matches) $("detail").scrollIntoView({block: "start"});
+  }
+
+  function saveQuick() { try { localStorage.setItem("idea-quick", JSON.stringify({t: $("q-title").value, c: $("q-cat").value, m: $("q-memo").value})); } catch (e) {} }
+  function loadQuick() {
+    let d = null; try { d = JSON.parse(localStorage.getItem("idea-quick") || "null"); } catch (e) {}
+    if (!d) return;
+    $("q-title").value = d.t || ""; $("q-cat").value = d.c || ""; $("q-memo").value = d.m || "";
+    if (d.c || d.m) $("qmore").open = true;
+  }
+
+  async function add(e) {
+    e.preventDefault();
+    const title = $("q-title").value.trim();
+    if (title.length < 2) { say("qmsg", "올리고 싶은 주제를 적어 주세요."); $("q-title").focus(); return; }
+    if (!db) { say("qmsg", "저장 기능을 쓸 수 없어요. claude.ai에 로그인한 상태로 열어 주세요."); return; }
+    $("qbtn").disabled = true; say("qmsg", "요청하는 중이에요.");
+    const now = Date.now(), id = newId(now);
+    try {
+      await db.doc("ideas/" + id).set({id, title, cat: $("q-cat").value.trim(), memo: $("q-memo").value.trim(), status: "ready", createdAt: now, updatedAt: now});
+      $("q-title").value = ""; $("q-cat").value = ""; $("q-memo").value = ""; $("qmore").open = false;
+      try { localStorage.removeItem("idea-quick"); } catch (err) {}
+      say("qmsg", `요청했어요: ${title}`);
+    } catch (err) {
+      say("qmsg", "요청하지 못했어요. 잠시 뒤 다시 시도해 주세요.");
+    }
+    $("qbtn").disabled = false;
+    $("q-title").focus();
+  }
+
+  async function update(nextStatus) {
+    const it = curItem();
+    if (!it || !db) return;
+    const title = $("d-title").value.trim();
+    if (title.length < 2) { say("dmsg", "주제를 적어 주세요."); $("d-title").focus(); return; }
+    busy = true; renderDetail(); say("dmsg", "저장하는 중이에요.");
+    const patch = {title, cat: $("d-cat").value.trim(), memo: $("d-memo").value.trim(), updatedAt: Date.now()};
+    if (nextStatus) patch.status = nextStatus;
+    try {
+      await db.doc("ideas/" + it.id).update(patch);
+      say("dmsg", {ready: "다시 요청했어요.", draft: "요청을 취소했어요. 보관 상태로 남아요.", done: "완료로 표시했어요."}[nextStatus] || "저장했어요.");
+    } catch (err) { say("dmsg", "저장하지 못했어요. 잠시 뒤 다시 시도해 주세요."); }
+    busy = false; renderAll();
+  }
+
+  async function remove() {
+    const it = curItem();
+    if (!it || !db) return;
+    busy = true; renderDetail();
+    try { await db.doc("ideas/" + it.id).delete(); cur = null; say("qmsg", "요청을 삭제했어요."); }
+    catch (err) { say("dmsg", "삭제하지 못했어요."); }
+    busy = false; renderAll();
+  }
+
+  $("qform").addEventListener("submit", add);
+  $("qform").addEventListener("input", saveQuick);
+  $("pipe").addEventListener("click", e => { const b = e.target.closest(".stage"); if (!b) return; filter = filter === b.dataset.s ? null : b.dataset.s; renderCounts(); renderList(); });
+  $("items").addEventListener("click", e => { const b = e.target.closest(".item"); if (b) open(b.dataset.id); });
+  $("dform").addEventListener("submit", e => e.preventDefault());
+  $("dsave").addEventListener("click", () => update(null));
+  $("dreq").addEventListener("click", () => update("ready"));
+  $("dhold").addEventListener("click", () => update("draft"));
+  $("ddone").addEventListener("click", () => update("done"));
+  $("ddel").addEventListener("click", () => $("confirm").classList.add("on"));
+  $("delno").addEventListener("click", () => $("confirm").classList.remove("on"));
+  $("delyes").addEventListener("click", remove);
+  $("dclose").addEventListener("click", () => { cur = null; renderAll(); });
+
+  async function copyText(text) {
+    try { await navigator.clipboard.writeText(text); return true; } catch (e) {}
+    const ta = document.createElement("textarea");
+    ta.value = text; ta.setAttribute("readonly", ""); ta.style.cssText = "position:fixed;left:-9999px;top:0;opacity:0";
+    document.body.append(ta); ta.select();
+    let ok = false; try { ok = document.execCommand("copy"); } catch (e) {}
+    ta.remove();
+    return ok;
+  }
+  $("nv").addEventListener("click", async e => {
+    const b = e.target.closest("[data-copy]");
+    const it = curItem();
+    if (!b || !it) return;
+    const text = {title: it.naverTitle || it.title || "", body: it.naverBody || "", tags: it.naverTags || ""}[b.dataset.copy];
+    const label = b.textContent;
+    const ok = await copyText(text);
+    if (ok) {
+      b.textContent = "복사됨"; b.classList.add("copied");
+      setTimeout(() => { b.textContent = label; b.classList.remove("copied"); }, 1600);
+    } else if (b.dataset.copy === "body") {
+      const ta = $("nv-body"); ta.focus(); ta.select();
+      say("dmsg", "자동 복사가 막혀 있어요. 본문을 선택해 두었으니 Ctrl+C를 눌러 주세요.");
+    } else {
+      say("dmsg", "자동 복사가 막혀 있어요. 글자를 직접 선택해 복사해 주세요.");
+    }
+  });
+
+  document.addEventListener("click", e => {
+    const b = e.target.closest(".mic");
+    if (!b || !dict) return;
+    if (dictBtn === b) { dict.stop().catch(() => {}); return; }
+    if (dictBtn) dict.stop().catch(() => {});
+    dictBtn = b;
+    dict.start().catch(err => { if (dictBtn === b) dictBtn = null; b.setAttribute("aria-pressed", "false"); if (err && String(err.message || err).includes("not_granted")) for (const m of document.querySelectorAll(".mic")) m.hidden = true; });
+  });
+
+  loadQuick();
+  renderAll();
+
+  (async () => {
+    const timer = setTimeout(() => { if (!loaded) { loaded = true; $("items").innerHTML = '<li class="empty">목록을 불러오지 못했어요. claude.ai에 로그인했는지 확인해 주세요.</li>'; } }, 10000);
+    try { db = await claude.use("db"); } catch (e) { db = null; }
+    if (!db) { clearTimeout(timer); loaded = true; $("items").innerHTML = '<li class="empty">저장 기능을 쓸 수 없어요. claude.ai에 로그인한 상태로 열어 주세요.</li>'; return; }
+    db.collection("ideas").onSnapshot(snap => {
+      clearTimeout(timer); loaded = true;
+      items = snap.docs.map(d => Object.assign({}, d.data(), {id: d.id || d.data().id}));
+      if (cur && !curItem()) cur = null;
+      renderAll();
+    }, () => { clearTimeout(timer); loaded = true; $("items").innerHTML = '<li class="empty">목록을 불러오지 못했어요.</li>'; });
+  })();
+
+  (async () => {
+    try { dict = await claude.use("dictation"); } catch (e) { dict = null; }
+    if (!dict) return;
+    for (const m of document.querySelectorAll(".mic")) m.hidden = false;
+    dict.onFinal(({text}) => { if (!dictBtn || !text) return; const t = $(dictBtn.dataset.for); t.value = (t.value ? t.value.replace(/\s*$/, " ") : "") + text; t.dispatchEvent(new Event("input", {bubbles: true})); });
+    dict.onState(({state}) => { for (const m of document.querySelectorAll(".mic")) m.setAttribute("aria-pressed", String(m === dictBtn && state === "listening")); if (state === "idle") dictBtn = null; });
+  })();
+}
+</script>
+</body>
+</html>
