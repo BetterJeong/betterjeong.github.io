@@ -20,9 +20,26 @@
   {%- assign canonical_url = page.url | replace: "index.html", "" | absolute_url %}
 {% endif %}
 
-{%- assign seo_description = page.description | default: page.excerpt | default: site.description -%}
+{%- comment -%}
+  검색 결과·AI 검색에 쓰이는 설명.
+  1) front matter의 description이 있으면 그대로 쓴다.
+  2) 없으면 글의 excerpt(짧은 부제)에 본문 앞부분을 붙여 무엇을 다루는 글인지 드러나게 한다.
+{%- endcomment -%}
+{%- if page.description -%}
+  {%- assign seo_description = page.description -%}
+{%- elsif page.collection == "posts" -%}
+  {%- assign seo_body = page.content | strip_html | normalize_whitespace | strip | truncate: 130 -%}
+  {%- if page.excerpt -%}
+    {%- assign seo_description = page.excerpt | strip_html | strip | append: " — " | append: seo_body -%}
+  {%- else -%}
+    {%- assign seo_description = seo_body -%}
+  {%- endif -%}
+{%- else -%}
+  {%- assign seo_description = page.excerpt | default: site.description -%}
+{%- endif -%}
 {%- if seo_description -%}
-  {%- assign seo_description = seo_description | markdownify | strip_html | newline_to_br | strip_newlines | replace: '<br />', ' ' | escape_once | strip -%}
+  {%- assign seo_description_text = seo_description | markdownify | strip_html | newline_to_br | strip_newlines | replace: '<br />', ' ' | strip -%}
+  {%- assign seo_description = seo_description_text | escape_once -%}
 {%- endif -%}
 
 {%- assign author = page.author | default: page.authors[0] | default: site.author -%}
@@ -73,6 +90,14 @@
   <meta property="og:image" content="{{ page_teaser_image }}">
 {% endif %}
 
+{% unless site.twitter.username %}
+  <meta name="twitter:card" content="summary_large_image">
+{% endunless %}
+
+{% if page.noindex %}
+  <meta name="robots" content="noindex, follow">
+{% endif %}
+
 {% if site.twitter.username %}
   <meta name="twitter:site" content="@{{ site.twitter.username | replace: "@", "" }}">
   <meta name="twitter:title" content="{{ page.title | default: site.title | markdownify | strip_html | strip_newlines | escape_once }}">
@@ -121,19 +146,59 @@
   <link rel="next" href="{{ paginator.next_page_path | absolute_url }}">
 {% endif %}
 
+{%- comment -%}
+  구조화 데이터(JSON-LD). 작성자(Person)·사이트(WebSite)를 모든 페이지에,
+  글 페이지에는 BlogPosting(제목·설명·작성일·수정일·작성자)을 함께 넣는다.
+{%- endcomment -%}
+{%- assign seo_person_name = site.social.name | default: site.author.name | default: site.name -%}
+{%- assign seo_about_url = '/about/' | absolute_url -%}
+{%- assign seo_home_url = '/' | absolute_url -%}
 <script type="application/ld+json">
   {
     "@context": "https://schema.org",
-    {% if site.social.type == "Organization" %}
-      "@type": "Organization",
-      "url": {{ '/' | absolute_url | jsonify }}{% if site.og_image %},
-      "logo": {{ site_og_image | jsonify }}{% endif %}
-    {% else %}
-      "@type": "Person",
-      "name": {{ site.social.name | default: site.name | jsonify }},
-      "url": {{ '/' | absolute_url |jsonify }}{% if site.social.links %},
-      "sameAs": {{ site.social.links | jsonify }}{% endif %}
-    {% endif %}
+    "@graph": [
+      {
+        "@type": "Person",
+        "@id": {{ seo_about_url | append: '#person' | jsonify }},
+        "name": {{ seo_person_name | jsonify }},
+        "url": {{ seo_about_url | jsonify }}{% if site.author.avatar %},
+        "image": {{ site.author.avatar | absolute_url | jsonify }}{% endif %}{% if site.social.links %},
+        "sameAs": {{ site.social.links | jsonify }}{% endif %}
+      },
+      {
+        "@type": "WebSite",
+        "@id": {{ seo_home_url | append: '#website' | jsonify }},
+        "url": {{ seo_home_url | jsonify }},
+        "name": {{ site.title | jsonify }},
+        "description": {{ site.description | jsonify }},
+        "inLanguage": {{ site.locale | jsonify }},
+        "publisher": { "@id": {{ seo_about_url | append: '#person' | jsonify }} }
+      }{% if page.collection == "posts" %},
+      {
+        "@type": "BlogPosting",
+        "@id": {{ canonical_url | append: '#article' | jsonify }},
+        "mainEntityOfPage": {{ canonical_url | jsonify }},
+        "url": {{ canonical_url | jsonify }},
+        "headline": {{ page.title | strip_html | strip | jsonify }},
+        "description": {{ seo_description_text | jsonify }},
+        "inLanguage": {{ site.locale | jsonify }},
+        "datePublished": {{ page.date | date_to_xmlschema | jsonify }},
+        "dateModified": {{ page.last_modified_at | default: page.date | date_to_xmlschema | jsonify }}{% if page.categories.size > 0 %},
+        "articleSection": {{ page.categories | first | jsonify }}{% endif %}{% if page_large_image or page_teaser_image %},
+        "image": {{ page_large_image | default: page_teaser_image | jsonify }}{% endif %},
+        "author": {
+          "@type": "Person",
+          "name": {{ seo_person_name | jsonify }},
+          "url": {{ seo_about_url | jsonify }}
+        },
+        "publisher": {
+          "@type": "Person",
+          "name": {{ seo_person_name | jsonify }},
+          "url": {{ seo_about_url | jsonify }}
+        },
+        "isPartOf": { "@id": {{ seo_home_url | append: '#website' | jsonify }} }
+      }{% endif %}
+    ]
   }
 </script>
 
