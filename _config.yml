@@ -100,10 +100,10 @@ analytics:
     anonymize_ip         : # true, false (default)
 
 # Google AdSense
-# 승인 후 게시자 ID(ca-pub-로 시작)를 넣으면 광고 코드, 사이트 확인 메타 태그, ads.txt가 자동으로 생성된다.
+# 게시자 ID(ca-pub-로 시작)를 넣으면 광고 코드, 사이트 확인 메타 태그, ads.txt가 자동으로 생성된다.
 # 비워 두면 광고 관련 코드는 전혀 출력되지 않는다. 특정 글에서 광고를 끄려면 front matter에 ads: false
 adsense:
-  client                 : ""
+  client                 : "ca-pub-8697540025602768"
 
 
 # Site Author 저자 소개 부분이에요
