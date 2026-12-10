@@ -1,0 +1,20 @@
+---
+layout: null
+sitemap: false
+permalink: /llms.txt
+---
+# {{ site.title }}
+
+> {{ site.description }}
+
+- 작성자: {{ site.author.name }} ({{ '/about/' | absolute_url }})
+- 언어: 한국어
+- 전체 글 목록: {{ '/sitemap.xml' | absolute_url }}
+- RSS: {{ '/feed.xml' | absolute_url }}
+{% assign sorted_categories = site.categories | sort %}
+{%- for category in sorted_categories %}
+
+## {{ category[0] }}
+{% for post in category[1] %}{% unless post.noindex or post.sitemap == false %}
+- [{{ post.title | strip_html | strip }}]({{ site.url }}{{ post.url }}): {{ post.description | default: post.excerpt | strip_html | normalize_whitespace | strip }}{% endunless %}{% endfor %}
+{%- endfor %}

@@ -27,3 +27,12 @@ codekit-config.json
 .sass-cache
 _asset_bundler_cache
 _site
+
+# 개인 글감 메모 (로그 원문·회사 정보가 들어갈 수 있으므로 올리지 않는다. 템플릿만 공유)
+notes/*
+!notes/_template.md
+
+# 검증 스크립트 작업 파일
+.ci/
+__pycache__/
+*.pyc

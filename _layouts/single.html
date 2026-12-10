@@ -43,6 +43,9 @@ layout: default
           </aside>
         {% endif %}
         {{ content }}
+        {% if page.ai_assisted %}
+          <p class="notice--info"><small>이 글은 작성자가 직접 겪은 내용과 자료를 바탕으로 AI의 도움을 받아 초안을 만들고, 작성자가 내용과 코드를 확인·수정해 발행했습니다.</small></p>
+        {% endif %}
         {% if page.link %}<div><a href="{{ page.link }}" class="btn btn--primary">{{ site.data.ui-text[site.locale].ext_link_label | default: "Direct Link" }}</a></div>{% endif %}
       </section>
 
