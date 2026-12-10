@@ -48,7 +48,7 @@ Claude 데스크톱 앱 예약 작업 "블로그 글감 → 초안 PR"에 넣는
 - 길이는 1,000~2,500자 정도.
 
 ## GitHub 계정 (중요)
-이 컴퓨터의 GitHub CLI(gh)에는 개인 계정 `BetterJeong`과 다른 계정가 함께 로그인되어 있고, 평소 활성 계정은 다른 계정일 수 있다. 블로그 저장소는 개인 계정 것이다.
+이 컴퓨터의 GitHub CLI(gh)에는 개인 계정 `BetterJeong`과 다른 계정이 함께 로그인되어 있고, 평소 활성 계정은 다른 계정일 수 있다. 블로그 저장소는 개인 계정 것이다.
 - **모든 `gh` 명령은 그 명령에만 개인 계정 토큰을 붙여 실행한다.** Bash 도구에서 이렇게 쓴다:
   `GH_TOKEN="$(gh auth token --user BetterJeong)" gh <명령> --repo BetterJeong/betterjeong.github.io ...`
   PowerShell을 써야 하면 한 번의 호출 안에서 `$env:GH_TOKEN = gh auth token --user BetterJeong; gh <명령> ...; Remove-Item Env:GH_TOKEN`처럼 쓰고 끝에 반드시 지운다.
