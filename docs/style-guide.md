@@ -13,7 +13,7 @@ description: "Spring Data JPA에서 연관 엔티티를 조회할 때 생긴 N+1
 categories:
   - Java          # 기존 카테고리 중 하나. 새로 만들면 주소가 /<소문자>/... 가 되므로 공백·특수문자 없는 영어 1~2단어(예: Trend, Goods)
 
-toc: false
+toc: false          # 형식 검사용으로 남겨 둔 값. 목차는 소제목이 3개 이상이면 자동으로 붙는다
 toc_sticky: false
 
 date: 2026-12-10

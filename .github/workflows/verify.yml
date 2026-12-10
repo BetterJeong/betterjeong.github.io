@@ -1,4 +1,4 @@
-# PR마다 글 형식과 사이트 빌드를 검증한다. 배포는 하지 않는다(배포는 기존처럼 master 브랜치 빌드).
+# PR마다 글 형식과 사이트 빌드를 검증한다. 배포는 하지 않는다(배포는 deploy.yml).
 name: 글·사이트 검증
 
 on:
@@ -28,6 +28,12 @@ jobs:
         with:
           python-version: "3.12"
 
+      - name: Node 준비
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          cache: npm
+
       - name: 글 검사 (형식·주소 규칙·비밀값·확인 표시·중복·바깥 링크)
         env:
           BASE_REF: ${{ github.base_ref || 'master' }}
@@ -38,19 +44,28 @@ jobs:
           BASE_REF: ${{ github.base_ref || 'master' }}
         run: git worktree add --detach .ci/base "origin/$BASE_REF"
 
-      - name: 기준 브랜치 빌드 (GitHub Pages와 같은 github-pages gem)
+      # 기준 브랜치가 아직 Jekyll이면 GitHub Pages와 같은 방식으로, Astro면 npm으로 빌드한다.
+      - name: 기준 브랜치 빌드 (Jekyll)
+        if: hashFiles('.ci/base/astro.config.mjs') == ''
         uses: actions/jekyll-build-pages@44a6e6beabd48582f863aeeb6cb2151cc1716697 # v1.0.13
         with:
           source: .ci/base
           destination: .ci/base-site
           verbose: false
 
-      - name: 이 PR 빌드 (GitHub Pages와 같은 github-pages gem)
-        uses: actions/jekyll-build-pages@44a6e6beabd48582f863aeeb6cb2151cc1716697 # v1.0.13
-        with:
-          source: ./
-          destination: .ci/head-site
-          verbose: false
+      - name: 기준 브랜치 빌드 (Astro)
+        if: hashFiles('.ci/base/astro.config.mjs') != ''
+        working-directory: .ci/base
+        run: |
+          npm ci
+          npm run build
+          mv dist ../base-site
+
+      - name: 이 PR 빌드 (Astro)
+        run: |
+          npm ci
+          npm run build
+          mv dist .ci/head-site
 
       - name: 주소 보존·내부 링크 검사
         run: python scripts/compare_sites.py .ci/base-site .ci/head-site
