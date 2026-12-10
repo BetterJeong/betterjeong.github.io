@@ -21,7 +21,7 @@ description: "나은정(Better Jeong) 소개. AI 엔지니어로 일하며 백�
 
 ### EDUCATION
 **Hansung University, Seoul, South Korea**  
-Computer Science and Engineering  
+B.S. in Computer Science and Engineering  
 2021.03. ~ 2025.02.  
 
 GPA: 4.11/4.5  
