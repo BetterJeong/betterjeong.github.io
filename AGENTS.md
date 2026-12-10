@@ -13,7 +13,7 @@ GitHub Pages가 `master` 브랜치를 직접 빌드해 https://betterjeong.githu
 ## 글 작성
 
 - 형식과 문체: `docs/style-guide.md`
-- 초안 작성 절차: `docs/drafting-workflow.md` — 경험 재료(`notes/`) 없이 주제만으로 글을 쓰지 않는다.
+- 초안 작성 절차: `docs/drafting-workflow.md` — 경험 재료(`notes/` 또는 글감 노트 아티팩트) 없이 주제만으로 글을 쓰지 않는다.
 - 새 글 파일은 `python scripts/new_post.py`로 만든다.
 - 확인하지 못한 사실·코드에는 `<!-- VERIFY: ... -->`를 남긴다. 사람이 확인한 뒤 지운다.
 
