@@ -39,27 +39,18 @@ jobs:
           BASE_REF: ${{ github.base_ref || 'master' }}
         run: python scripts/check_posts.py --base "origin/$BASE_REF" --check-links
 
-      - name: 기준 브랜치 소스 준비
+      # 기준 브랜치는 저장소 밖(러너 임시 폴더)에서 빌드한다. 저장소 안(.ci/base)에서 빌드하면
+      # 바깥 저장소의 tsconfig.json까지 읽다가 "Tsconfig not found astro/tsconfigs/strict"로 실패한다.
+      - name: 기준 브랜치 빌드
         env:
           BASE_REF: ${{ github.base_ref || 'master' }}
-        run: git worktree add --detach .ci/base "origin/$BASE_REF"
-
-      # 기준 브랜치가 아직 Jekyll이면 GitHub Pages와 같은 방식으로, Astro면 npm으로 빌드한다.
-      - name: 기준 브랜치 빌드 (Jekyll)
-        if: hashFiles('.ci/base/astro.config.mjs') == ''
-        uses: actions/jekyll-build-pages@44a6e6beabd48582f863aeeb6cb2151cc1716697 # v1.0.13
-        with:
-          source: .ci/base
-          destination: .ci/base-site
-          verbose: false
-
-      - name: 기준 브랜치 빌드 (Astro)
-        if: hashFiles('.ci/base/astro.config.mjs') != ''
-        working-directory: .ci/base
         run: |
+          git worktree add --detach "$RUNNER_TEMP/base" "origin/$BASE_REF"
+          cd "$RUNNER_TEMP/base"
           npm ci
           npm run build
-          mv dist ../base-site
+          mkdir -p "$GITHUB_WORKSPACE/.ci"
+          mv dist "$GITHUB_WORKSPACE/.ci/base-site"
 
       - name: 이 PR 빌드 (Astro)
         run: |
