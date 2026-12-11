@@ -1,7 +1,7 @@
 """블로그 글(_posts) 공통 유틸리티. 표준 라이브러리만 사용한다.
 
 front matter는 이 블로그에서 쓰는 단순한 YAML(키: 값, 목록, 한 단계 중첩)만 해석한다.
-복잡한 YAML이 필요하면 Jekyll 빌드에서 최종 확인된다.
+복잡한 YAML이 필요하면 Astro 빌드(npm run build)에서 최종 확인된다.
 """
 from __future__ import annotations
 
@@ -127,7 +127,7 @@ class Post:
 
     @property
     def url(self) -> str | None:
-        """Jekyll permalink(/:categories/:title/) 규칙으로 계산한 주소(디코딩된 형태)."""
+        """글 주소(디코딩된 형태). src/lib/posts.ts의 postPath와 같은 규칙이다."""
         if not self.category:
             return None
         return f"/{self.category.lower()}/{self.slug}/"

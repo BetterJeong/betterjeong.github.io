@@ -1,0 +1,16 @@
+---
+// 목록 2쪽부터: /page2/, /page3/ ... (예전 주소 형식과 같다)
+import HomeView from '../../components/HomeView.astro';
+import { SITE } from '../../site.config';
+import { getPosts } from '../../lib/posts';
+
+export async function getStaticPaths() {
+  const posts = await getPosts();
+  const per = SITE.postsPerPage;
+  const total = 1 + Math.ceil(Math.max(0, posts.length - (per + 1)) / per);
+  return Array.from({ length: Math.max(0, total - 1) }, (_, i) => ({ params: { num: String(i + 2) } }));
+}
+const page = Number(Astro.params.num);
+---
+
+<HomeView page={page} />

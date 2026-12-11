@@ -1,0 +1,16 @@
+---
+import { SITE } from '../site.config';
+import Icon from './Icon.astro';
+const year = new Date().getFullYear();
+---
+
+<footer class="site-footer wrap-wide">
+  <p class="footer-links">
+    <a href="/about/">소개</a>
+    <a href="/categories/">카테고리</a>
+    <a href="/privacy/">개인정보처리방침</a>
+    <a href="/feed.xml" class="with-icon"><Icon name="rss" size={14} />RSS</a>
+    <a href={SITE.author.links[0].url} class="with-icon" rel="me"><Icon name="github" size={14} />GitHub</a>
+  </p>
+  <p class="copy">© {year} {SITE.author.name}</p>
+</footer>

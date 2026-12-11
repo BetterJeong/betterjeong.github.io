@@ -1,0 +1,103 @@
+---
+import '../styles/global.css';
+import Seo, { type SeoProps } from '../components/Seo.astro';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import { SITE } from '../site.config';
+
+interface Props extends SeoProps {
+  /** 본문에 수식이 있으면 KaTeX 스타일을 불러온다 */
+  math?: boolean;
+  /** false면 이 페이지에는 광고 코드를 넣지 않는다 (front matter ads: false) */
+  ads?: boolean;
+}
+
+const { math = false, ads = true, ...seo } = Astro.props;
+const isProd = import.meta.env.PROD;
+const { client, slots } = SITE.adsense;
+const adsOn = Boolean(isProd && client && ads);
+const hasSlots = Object.values(slots).some(Boolean);
+const gtag = SITE.analytics.gtag;
+const host = new URL(SITE.url).hostname;
+---
+
+<!doctype html>
+<html lang="ko" data-dev={import.meta.env.DEV ? '' : undefined}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <Seo {...seo} />
+    <link rel="alternate" type="application/rss+xml" title={SITE.title} href="/feed.xml" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/assets/images/favicon.ico/apple-touch-icon.png" />
+    <link rel="icon" type="image/png" sizes="32x32" href="/assets/images/favicon.ico/favicon-32x32.png" />
+    <link rel="icon" type="image/png" sizes="16x16" href="/assets/images/favicon.ico/favicon-16x16.png" />
+    <link rel="manifest" href="/assets/images/favicon.ico/site.webmanifest" />
+    <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#141417" media="(prefers-color-scheme: dark)" />
+    <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css"
+    />
+    {math && <link rel="stylesheet" href={`https://cdn.jsdelivr.net/npm/katex@${__KATEX_VERSION__}/dist/katex.min.css`} />}
+    {client && <meta name="google-adsense-account" content={client} />}
+    {
+      adsOn && (
+        <script
+          is:inline
+          async
+          src={`https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${client}`}
+          crossorigin="anonymous"
+        />
+      )
+    }
+    {
+      isProd && gtag && (
+        <script is:inline define:vars={{ gaId: gtag, host }}>
+          // 방문 통계는 실제 사이트 주소에서만 (로컬 미리보기는 집계하지 않는다)
+          if (location.hostname === host) {
+            var s = document.createElement('script');
+            s.async = true;
+            s.src = 'https://www.googletagmanager.com/gtag/js?id=' + gaId;
+            document.head.appendChild(s);
+            window.dataLayer = window.dataLayer || [];
+            window.gtag = function () {
+              dataLayer.push(arguments);
+            };
+            window.gtag('js', new Date());
+            window.gtag('config', gaId);
+          }
+        </script>
+      )
+    }
+  </head>
+  <body>
+    <a class="skip" href="#main">본문으로 건너뛰기</a>
+    <Header />
+    <main id="main">
+      <slot />
+    </main>
+    <Footer />
+    {
+      adsOn && hasSlots && (
+        <script is:inline define:vars={{ client, slots }}>
+          // 광고 단위 ID가 있는 자리(.ad-anchor[data-ad=list|article|sidebar])에만 광고를 넣는다.
+          document.querySelectorAll('.ad-anchor[data-ad]').forEach(function (el) {
+            var slot = slots[el.getAttribute('data-ad')];
+            if (!slot) return;
+            var ins = document.createElement('ins');
+            ins.className = 'adsbygoogle';
+            ins.style.display = 'block';
+            ins.setAttribute('data-ad-client', client);
+            ins.setAttribute('data-ad-slot', slot);
+            ins.setAttribute('data-ad-format', 'auto');
+            ins.setAttribute('data-full-width-responsive', 'true');
+            el.appendChild(ins);
+            el.classList.add('filled');
+            (window.adsbygoogle = window.adsbygoogle || []).push({});
+          });
+        </script>
+      )
+    }
+  </body>
+</html>

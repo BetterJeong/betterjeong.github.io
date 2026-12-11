@@ -1,0 +1,68 @@
+---
+// 홈(1쪽)과 /page2/ 이후 목록 화면
+import Base from '../layouts/Base.astro';
+import FeaturedPost from './FeaturedPost.astro';
+import PostRow from './PostRow.astro';
+import Pager from './Pager.astro';
+import { SITE } from '../site.config';
+import { categoryUrl, getPosts, postsByCategory } from '../lib/posts';
+
+interface Props {
+  page: number;
+}
+const { page } = Astro.props;
+const posts = await getPosts();
+const per = SITE.postsPerPage;
+// 1쪽은 '새 글' 카드 1개 + 목록 per개
+const firstCount = per + 1;
+const total = 1 + Math.ceil(Math.max(0, posts.length - firstCount) / per);
+const start = page === 1 ? 0 : firstCount + (page - 2) * per;
+const slice = posts.slice(start, page === 1 ? firstCount : start + per);
+const [featured, ...rest] = page === 1 ? slice : [undefined, ...slice];
+
+// 최근에 글이 올라온 카테고리부터 몇 개를 바로가기로 보여 준다
+const recentCats = [...postsByCategory(posts).keys()].slice(0, 6);
+const href = (n: number) => (n <= 1 ? '/' : `/page${n}/`);
+const half = Math.ceil(rest.length / 2);
+---
+
+<Base
+  path={href(page)}
+  pageNumber={page}
+  prevPage={page > 1 ? href(page - 1) : undefined}
+  nextPage={page < total ? href(page + 1) : undefined}
+>
+  <div class="wrap">
+    {
+      page === 1 ? (
+        <section class="intro">
+          <h1 class="site-title">{SITE.title}</h1>
+          <p class="tagline">{SITE.tagline}</p>
+        </section>
+      ) : (
+        <section class="intro intro-small">
+          <h1 class="list-title">
+            전체 글 <span>{page}쪽</span>
+          </h1>
+        </section>
+      )
+    }
+    <nav class="pills" aria-label="카테고리 바로가기">
+      <a href="/" class="on">전체</a>
+      {recentCats.map((c) => <a href={categoryUrl(c)}>{c}</a>)}
+      <a href="/categories/">더보기</a>
+    </nav>
+
+    {featured && <FeaturedPost post={featured} />}
+
+    <ul class="post-list">
+      {rest.slice(0, half).map((post) => post && <PostRow post={post} />)}
+    </ul>
+    <div class="ad-anchor" data-ad="list" aria-hidden="true"></div>
+    <ul class="post-list">
+      {rest.slice(half).map((post) => post && <PostRow post={post} />)}
+    </ul>
+
+    <Pager page={page} total={total} />
+  </div>
+</Base>

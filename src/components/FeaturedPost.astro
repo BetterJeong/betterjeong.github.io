@@ -1,0 +1,22 @@
+---
+// 홈 맨 위 '새 글' 카드 (분홍 카드는 이것 하나만)
+import { categoryOf, postUrl, type Post } from '../lib/posts';
+import { formatDot } from '../lib/dates';
+import Icon from './Icon.astro';
+
+interface Props {
+  post: Post;
+}
+const { post } = Astro.props;
+const card = post.data.header?.teaser ?? post.data.header?.og_image;
+---
+
+<a class={`featured${card ? ' has-card' : ''}`} href={postUrl(post)}>
+  <div class="featured-body">
+    <span class="badge">새 글</span>
+    <h2 class="featured-title">{post.data.title}</h2>
+    {post.data.excerpt && <p class="featured-excerpt">{post.data.excerpt}</p>}
+    <p class="featured-meta">{categoryOf(post)} · {formatDot(post.data.date)}</p>
+  </div>
+  {card ? <img class="featured-card" src={card} alt="" width="240" height="126" /> : <Icon name="arrow-right" size={22} />}
+</a>

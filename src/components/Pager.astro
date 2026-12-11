@@ -1,0 +1,48 @@
+---
+import Icon from './Icon.astro';
+
+interface Props {
+  page: number;
+  total: number;
+}
+const { page, total } = Astro.props;
+// 예전과 같은 주소: 1쪽은 /, 2쪽부터 /page2/
+const href = (n: number) => (n <= 1 ? '/' : `/page${n}/`);
+const pages = Array.from({ length: total }, (_, i) => i + 1);
+---
+
+{
+  total > 1 && (
+    <nav class="pager" aria-label="페이지">
+      {page > 1 ? (
+        <a class="pager-step" href={href(page - 1)} rel="prev">
+          <Icon name="arrow-left" size={16} />
+          이전
+        </a>
+      ) : (
+        <span class="pager-step" aria-hidden="true" />
+      )}
+      <span class="pager-nums">
+        {pages.map((n) =>
+          n === page ? (
+            <span class="pager-num on" aria-current="page">
+              {n}
+            </span>
+          ) : (
+            <a class="pager-num" href={href(n)}>
+              {n}
+            </a>
+          ),
+        )}
+      </span>
+      {page < total ? (
+        <a class="pager-step" href={href(page + 1)} rel="next">
+          다음
+          <Icon name="arrow-right" size={16} />
+        </a>
+      ) : (
+        <span class="pager-step" aria-hidden="true" />
+      )}
+    </nav>
+  )
+}
