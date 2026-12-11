@@ -6,6 +6,7 @@
 import { getCollection, render } from 'astro:content';
 import Base from '../layouts/Base.astro';
 import PostView from '../components/PostView.astro';
+import SideBar from '../components/SideBar.astro';
 import { absoluteUrl, getPosts, hasMath, postPath, postUrl, trimSlashes, type Page, type Post } from '../lib/posts';
 
 export async function getStaticPaths() {
@@ -66,13 +67,17 @@ const pageContent = props.kind === 'page' ? await render(props.page) : undefined
       path={`/${trimSlashes(props.page.data.permalink)}/`}
       noindex={props.page.data.noindex}
       math={hasMath(props.page)}
+      wide
     >
-      <article class:list={['page', 'wrap', props.page.data.class]}>
-        {props.page.data.title && <h1 class="page-title">{props.page.data.title}</h1>}
-        <div class="prose">
-          <pageContent.Content />
-        </div>
-      </article>
+      <div class="list-layout wrap-wide">
+        <article class:list={['page', 'list-main', props.page.data.class]}>
+          {props.page.data.title && <h1 class="page-title">{props.page.data.title}</h1>}
+          <div class="prose">
+            <pageContent.Content />
+          </div>
+        </article>
+        <SideBar />
+      </div>
     </Base>
   )
 }
