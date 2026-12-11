@@ -37,7 +37,7 @@ export const SITE = {
     // 글 조회수 (GoatCounter, https://<코드>.goatcounter.com 의 <코드>). 세고, 글 화면·목록에 보여준다.
     // 비우면 조회수 관련 코드가 전혀 나오지 않는다.
     // GoatCounter 설정에서 'Allow adding visitor counts on your website'를 켜야 숫자를 읽을 수 있다.
-    goatcounter: '',
+    goatcounter: 'betterjeong',
   },
 
   // Google AdSense. client를 비우면 광고 관련 코드가 전혀 나오지 않는다.
