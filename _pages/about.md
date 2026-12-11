@@ -30,11 +30,11 @@ AI Engineer
 
 사내 업무 시스템, 자동화 및 AI 서비스 개발
 
-### KT MVNE 운영개발 <span class="when">2026.02 – 2026.10</span>
+### KT KOS 운영개발 <span class="when">2026.02 – 2026.10</span>
 
 Backend Developer · 프리랜서
 
-알뜰폰 사업자(MVNO)에 서비스를 제공하는 MVNE 오더 시스템 운영 개발  
+MVNE 오더 시스템 운영 개발  
 Spring Framework, MyBatis
 
 ### [DeepSeers](https://deepseers.com/) <span class="when">2024.07 – 2025.08</span>
