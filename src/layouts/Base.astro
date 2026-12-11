@@ -21,6 +21,8 @@ const adsOn = Boolean(isProd && client && ads);
 const hasSlots = Object.values(slots).some(Boolean);
 const gtag = SITE.analytics.gtag;
 const host = new URL(SITE.url).hostname;
+const goat = SITE.analytics.goatcounter;
+const goatBase = goat ? `https://${goat}.goatcounter.com` : '';
 ---
 
 <!doctype html>
@@ -72,6 +74,23 @@ const host = new URL(SITE.url).hostname;
         </script>
       )
     }
+    {
+      isProd && goat && (
+        <script is:inline define:vars={{ goatBase, host }}>
+          // 조회수 집계 (GoatCounter, 쿠키 없음). 실제 사이트 주소에서만 센다.
+          // 주소는 canonical 링크의 경로를 쓴다. 글쓴이 본인 방문을 빼려면 주소 끝에 #toggle-goatcounter를 붙여 한 번 연다.
+          if (location.hostname === host) {
+            var gc = document.createElement('script');
+            gc.async = true;
+            gc.src = 'https://gc.zgo.at/count.v5.js';
+            gc.integrity = 'sha384-atnOLvQb9t+jTSipvd75X2yginT4PjVbqDdlJAmxMm+wYElFmeR6EmLP5bYeoRVQ';
+            gc.crossOrigin = 'anonymous';
+            gc.setAttribute('data-goatcounter', goatBase + '/count');
+            document.head.appendChild(gc);
+          }
+        </script>
+      )
+    }
   </head>
   <body>
     <a class="skip" href="#main">본문으로 건너뛰기</a>
@@ -98,6 +117,56 @@ const host = new URL(SITE.url).hostname;
             el.classList.add('filled');
             (window.adsbygoogle = window.adsbygoogle || []).push({});
           });
+        </script>
+      )
+    }
+    {
+      goat && (
+        <script is:inline define:vars={{ goatBase }}>
+          // 조회수 자리(.views[data-views=글 주소])에 GoatCounter 숫자를 채운다. 읽기만 한다.
+          // 화면 가까이 온 자리만 읽고, 읽지 못했거나 0이면 숨긴 채 둔다. 숫자는 GoatCounter가 최대 4시간 묶어 두었다가 보여준다.
+          var seen = {};
+          var count = function (path) {
+            if (!seen[path]) {
+              seen[path] = fetch(goatBase + '/counter/' + encodeURIComponent(path) + '.json')
+                .then(function (r) {
+                  return r.json();
+                })
+                .then(function (d) {
+                  return parseInt(String(d.count).replace(/\D/g, ''), 10) || 0;
+                })
+                .catch(function () {
+                  return 0;
+                });
+            }
+            return seen[path];
+          };
+          var show = function (el) {
+            count(el.getAttribute('data-views')).then(function (n) {
+              if (!n) return;
+              el.querySelector('.views-n').textContent = n.toLocaleString('ko-KR');
+              el.hidden = false;
+            });
+          };
+          var spots = document.querySelectorAll('.views[data-views]');
+          if (!('IntersectionObserver' in window)) {
+            spots.forEach(show);
+          } else {
+            // 숨긴 자리는 크기가 없어 화면 진입을 알 수 없으므로 바로 위 요소를 지켜본다
+            var io = new IntersectionObserver(
+              function (entries) {
+                entries.forEach(function (e) {
+                  if (!e.isIntersecting) return;
+                  io.unobserve(e.target);
+                  e.target.querySelectorAll('.views[data-views]').forEach(show);
+                });
+              },
+              { rootMargin: '400px 0px' }
+            );
+            spots.forEach(function (el) {
+              io.observe(el.parentElement);
+            });
+          }
         </script>
       )
     }

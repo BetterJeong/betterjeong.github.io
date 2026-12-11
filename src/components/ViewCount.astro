@@ -1,0 +1,20 @@
+---
+// 조회수 자리 (GoatCounter). 숫자는 Base.astro의 스크립트가 채우고, 그 전에는 숨겨 둔다.
+// site.config.ts의 analytics.goatcounter가 비어 있으면 아무것도 내보내지 않는다.
+import { SITE } from '../site.config';
+
+interface Props {
+  /** 인코딩된 글 주소 (postUrl). canonical 링크 경로와 같아야 GoatCounter 숫자와 맞는다 */
+  path: string;
+  /** 숫자 앞뒤에 붙일 구분 글자 (예: ' · ') */
+  before?: string;
+  after?: string;
+}
+const { path, before = '', after = '' } = Astro.props;
+---
+
+{
+  SITE.analytics.goatcounter && (
+    <span class="views" data-views={path} hidden>{before}조회 <span class="views-n"></span>{after}</span>
+  )
+}

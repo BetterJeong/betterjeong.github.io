@@ -6,6 +6,7 @@ import Toc from './Toc.astro';
 import AuthorBox from './AuthorBox.astro';
 import Comments from './Comments.astro';
 import Icon from './Icon.astro';
+import ViewCount from './ViewCount.astro';
 import {
   categoryOf,
   categoryUrl,
@@ -58,6 +59,7 @@ const centered = post.data.align === 'center';
               </span>
             )
           }
+          <ViewCount path={postUrl(post)} />
         </p>
       </header>
 

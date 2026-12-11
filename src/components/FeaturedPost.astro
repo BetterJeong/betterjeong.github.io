@@ -3,6 +3,7 @@
 import { categoryOf, postUrl, type Post } from '../lib/posts';
 import { formatDot } from '../lib/dates';
 import Icon from './Icon.astro';
+import ViewCount from './ViewCount.astro';
 
 interface Props {
   post: Post;
@@ -16,7 +17,9 @@ const card = post.data.header?.teaser ?? post.data.header?.og_image;
     <span class="badge">새 글</span>
     <h2 class="featured-title">{post.data.title}</h2>
     {post.data.excerpt && <p class="featured-excerpt">{post.data.excerpt}</p>}
-    <p class="featured-meta">{categoryOf(post)} · {formatDot(post.data.date)}</p>
+    <p class="featured-meta">
+      {categoryOf(post)} · {formatDot(post.data.date)}<ViewCount path={postUrl(post)} before=" · " />
+    </p>
   </div>
   {card ? <img class="featured-card" src={card} alt="" width="240" height="126" /> : <Icon name="arrow-right" size={22} />}
 </a>
