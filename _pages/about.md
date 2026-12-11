@@ -7,7 +7,7 @@ description: "나은정(Better Jeong) 소개. AI 엔지니어로 일하며 백�
 ---
 
 <header class="resume-head">
-<img class="resume-photo" src="/assets/images/about/profile.jpg" alt="나은정 프로필 사진" width="104" height="104">
+<img class="resume-photo" src="/assets/images/profile/profile_img.jpg" alt="나은정 프로필 사진" width="104" height="104">
 <div>
 <h1 class="resume-name">나은정 <span>Eunjeong Na</span></h1>
 <p class="resume-role">AI Engineer · 노블로지스(주)</p>
