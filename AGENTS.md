@@ -50,4 +50,5 @@
 - `notes/`는 개인 메모(로그 원문 포함)이므로 커밋하지 않는다.
 - 사이트에는 `src/pages/`, `_posts/`, `_pages/`, `assets/`, `public/`만 나간다. `docs/`, `scripts/`, `notes/`는 공개되지 않는다.
 - 광고 단위 ID(애드센스 승인 뒤 만든 것)는 `src/site.config.ts`의 `adsense.slots`에 넣는다. 비워 두면 자동 광고만 동작한다.
+- 글 조회수는 GoatCounter로 세고 글 화면·목록에 보여준다(`analytics.goatcounter`, `src/components/ViewCount.astro`). 조회수 자리는 글 주소(`postUrl`)로 숫자를 찾으므로 canonical 경로와 같아야 한다.
 - 저장소 설정(Actions 권한, Pages 설정, 브랜치 보호)은 사람에게 확인받고 바꾼다.
