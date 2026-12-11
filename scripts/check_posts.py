@@ -155,6 +155,8 @@ def check_post(post, report: Report, known_categories: set[str], mode: str) -> N
 
     if data.get("ai_assisted") not in (None, True, False):
         report.add("error", rel, 1, "ai_assisted는 true 또는 false여야 한다")
+    if data.get("align") not in (None, "left", "center"):
+        report.add("error", rel, 1, "align은 center 또는 left여야 한다")
 
     # 본문 검사 (all 모드는 구조만 본다)
     if mode == "all":

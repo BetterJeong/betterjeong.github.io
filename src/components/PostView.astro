@@ -31,6 +31,7 @@ const top = Math.min(...headings.map((h) => h.depth), 6);
 const tocItems = headings.filter((h) => h.depth === top || h.depth === top + 1).map((h) => ({ ...h, depth: h.depth - top + 1 }));
 const showToc = tocItems.length >= 3;
 const modified = post.data.last_modified_at;
+const centered = post.data.align === 'center';
 ---
 
 <Base
@@ -42,7 +43,7 @@ const modified = post.data.last_modified_at;
   ads={post.data.ads !== false}
 >
   <div class={`post-layout wrap-wide${showToc ? ' with-toc' : ''}`}>
-    <article class="post">
+    <article class:list={['post', { 'align-center': centered }]}>
       <header class="post-head">
         <a class={`cat-pill tone-${toneOf(category)}`} href={categoryUrl(category)}>{category}</a>
         <h1 class="post-title">{post.data.title}</h1>

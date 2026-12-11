@@ -19,6 +19,7 @@ toc_sticky: false
 date: 2026-12-10
 last_modified_at: 2026-12-10   # 내용을 실제로 고쳤을 때만 갱신 (오타 수정 정도로는 바꾸지 않는다)
 ai_assisted: true              # AI 도움을 받은 글이면 true → 글 끝에 안내 문구가 자동으로 붙는다
+align: center                  # 본문 가운데 정렬 (네이버 블로그처럼, 새 글 기본값). 빼면 왼쪽 정렬. 코드 블록은 늘 왼쪽
 ---
 ```
 

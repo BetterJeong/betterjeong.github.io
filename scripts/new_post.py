@@ -2,11 +2,12 @@
 
 사용법:
   python scripts/new_post.py --category "Java" --title "[Java] 제목" --excerpt "짧은 부제" \
-      [--description "검색 결과용 1~2문장 요약"] [--date 2026-12-10] [--ai-assisted]
+      [--description "검색 결과용 1~2문장 요약"] [--date 2026-12-10] [--ai-assisted] [--align left]
 
 - 파일 이름: YYYY-MM-DD-YYMMDDNN.md (NN은 같은 날짜의 다음 번호). 이 이름이 곧 주소가 된다.
 - 폴더: 같은 카테고리의 기존 글이 있는 _posts/<폴더>/ (없으면 카테고리를 소문자·하이픈으로 바꾼 이름)
 - 주소: /<카테고리 소문자>/<YYMMDDNN>/
+- 본문 정렬: 기본은 가운데 정렬(align: center, 네이버 블로그처럼). --align left면 왼쪽 정렬
 만든 파일 경로를 출력한다. 이미 있는 파일은 덮어쓰지 않는다.
 """
 from __future__ import annotations
@@ -34,6 +35,7 @@ def main() -> int:
     ap.add_argument("--description")
     ap.add_argument("--date", help="YYYY-MM-DD (기본: 오늘, 한국 시간)")
     ap.add_argument("--ai-assisted", action="store_true", help="AI 도움을 받아 작성한 글로 표시")
+    ap.add_argument("--align", choices=["center", "left"], default="center", help="본문 정렬 (기본: center)")
     args = ap.parse_args()
 
     date = dt.date.fromisoformat(args.date) if args.date else dt.datetime.now(KST).date()
@@ -81,6 +83,8 @@ def main() -> int:
     ]
     if args.ai_assisted:
         lines.append("ai_assisted: true")
+    if args.align == "center":
+        lines.append("align: center")
     lines += ["---", "", ""]
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text("\n".join(lines), encoding="utf-8", newline="\n")

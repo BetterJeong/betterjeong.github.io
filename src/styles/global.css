@@ -934,3 +934,35 @@ html[data-dev] .post-aside .ad-anchor:empty {
   border-radius: 3px;
   padding: 0 2px;
 }
+
+/* ───────── 가운데 정렬 글 (front matter align: center, 네이버 블로그처럼) ───────── */
+.align-center .post-head,
+.align-center .prose {
+  text-align: center;
+}
+.align-center .post-meta {
+  justify-content: center;
+}
+/* 목록은 덩어리만 가운데에 두고 항목 글자는 왼쪽 정렬 */
+.align-center .prose ul,
+.align-center .prose ol {
+  display: table;
+  margin-inline: auto;
+  text-align: left;
+}
+.align-center .prose li > ul,
+.align-center .prose li > ol {
+  display: block;
+  margin-inline: 0;
+}
+.align-center .prose blockquote {
+  border-left: 0;
+  border-radius: 12px;
+}
+.align-center .prose pre {
+  text-align: left;
+}
+.align-center .prose th,
+.align-center .prose td {
+  text-align: center;
+}
