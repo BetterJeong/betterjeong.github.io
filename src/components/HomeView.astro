@@ -4,6 +4,7 @@ import Base from '../layouts/Base.astro';
 import FeaturedPost from './FeaturedPost.astro';
 import PostRow from './PostRow.astro';
 import Pager from './Pager.astro';
+import SideBar from './SideBar.astro';
 import { SITE } from '../site.config';
 import { categoryUrl, getPosts, postsByCategory } from '../lib/posts';
 
@@ -31,38 +32,42 @@ const half = Math.ceil(rest.length / 2);
   pageNumber={page}
   prevPage={page > 1 ? href(page - 1) : undefined}
   nextPage={page < total ? href(page + 1) : undefined}
+  wide
 >
-  <div class="wrap">
-    {
-      page === 1 ? (
-        <section class="intro">
-          <h1 class="site-title">{SITE.title}</h1>
-          <p class="tagline">{SITE.tagline}</p>
-        </section>
-      ) : (
-        <section class="intro intro-small">
-          <h1 class="list-title">
-            전체 글 <span>{page}쪽</span>
-          </h1>
-        </section>
-      )
-    }
-    <nav class="pills" aria-label="카테고리 바로가기">
-      <a href="/" class="on">전체</a>
-      {recentCats.map((c) => <a href={categoryUrl(c)}>{c}</a>)}
-      <a href="/categories/">더보기</a>
-    </nav>
+  <div class="list-layout wrap-wide">
+    <div class="list-main">
+      {
+        page === 1 ? (
+          <section class="intro">
+            <h1 class="site-title">{SITE.title}</h1>
+            <p class="tagline">{SITE.tagline}</p>
+          </section>
+        ) : (
+          <section class="intro intro-small">
+            <h1 class="list-title">
+              전체 글 <span>{page}쪽</span>
+            </h1>
+          </section>
+        )
+      }
+      <nav class="pills" aria-label="카테고리 바로가기">
+        <a href="/" class="on">전체</a>
+        {recentCats.map((c) => <a href={categoryUrl(c)}>{c}</a>)}
+        <a href="/categories/">더보기</a>
+      </nav>
 
-    {featured && <FeaturedPost post={featured} />}
+      {featured && <FeaturedPost post={featured} />}
 
-    <ul class="post-list">
-      {rest.slice(0, half).map((post) => post && <PostRow post={post} />)}
-    </ul>
-    <div class="ad-anchor" data-ad="list" aria-hidden="true"></div>
-    <ul class="post-list">
-      {rest.slice(half).map((post) => post && <PostRow post={post} />)}
-    </ul>
+      <ul class="post-list">
+        {rest.slice(0, half).map((post) => post && <PostRow post={post} />)}
+      </ul>
+      <div class="ad-anchor" data-ad="list" aria-hidden="true"></div>
+      <ul class="post-list">
+        {rest.slice(half).map((post) => post && <PostRow post={post} />)}
+      </ul>
 
-    <Pager page={page} total={total} />
+      <Pager page={page} total={total} />
+    </div>
+    <SideBar />
   </div>
 </Base>

@@ -44,7 +44,7 @@ export const SITE = {
     slots: {
       list: '', // 홈 목록 중간
       article: '', // 글 본문 중간
-      sidebar: '', // 글 오른쪽 목차 아래
+      sidebar: '', // 글 오른쪽 목차 아래, 홈·카테고리 목록 사이드바 아래
     },
   },
 

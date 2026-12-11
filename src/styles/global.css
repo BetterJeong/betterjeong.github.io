@@ -428,6 +428,111 @@ main {
   font-weight: 600;
 }
 
+/* 홈·카테고리 목록: 넓은 화면에서 오른쪽에 프로필·카테고리 사이드바 (글 화면의 본문 + 목차와 같은 틀) */
+.list-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 740px) 220px;
+  justify-content: center;
+  gap: 56px;
+}
+.side {
+  padding-top: 40px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.side-card {
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 18px;
+}
+.side-card p {
+  margin: 0;
+}
+.side-profile {
+  text-align: center;
+}
+.side-profile img {
+  display: block;
+  width: 72px;
+  height: 72px;
+  margin: 0 auto 10px;
+  border-radius: 14px;
+  object-fit: cover;
+}
+.side-name {
+  font-weight: 600;
+}
+.side-name a:hover,
+.side-title a:hover,
+.side-links a:hover {
+  color: var(--accent);
+}
+.side-bio {
+  margin-top: 2px !important;
+  font-size: 13px;
+  color: var(--text-2);
+}
+.side-links {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 4px 10px;
+  margin-top: 10px !important;
+  font-size: 12.5px;
+  color: var(--text-3);
+}
+.side-title {
+  margin-bottom: 8px !important;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-2);
+}
+.side-cats {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.side-cats a {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 -8px;
+  padding: 5px 8px;
+  border-radius: 8px;
+  font-size: 14px;
+  color: var(--text-2);
+}
+.side-cats a:hover,
+.side-cats a[aria-current='page'] {
+  background: var(--t-bg);
+  color: var(--t-ink);
+}
+.side-cat-name {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.side-cats .count {
+  font-size: 12px;
+  opacity: 0.7;
+}
+@media (max-width: 1080px) {
+  .list-layout {
+    grid-template-columns: minmax(0, 740px);
+  }
+  .side {
+    display: none;
+  }
+  /* 사이드바·목차가 숨는 화면에서는 머리말·꼬리말도 본문 폭으로 */
+  .site-header.wrap-wide,
+  .site-footer.wrap-wide {
+    max-width: 780px;
+  }
+}
+
 /* 카테고리 페이지 */
 .cat-grid {
   display: flex;
@@ -873,7 +978,8 @@ html[data-dev] .ad-anchor:empty {
 html[data-dev] .ad-anchor:empty::before {
   content: '광고 자리 (개발 미리보기에서만 보임)';
 }
-html[data-dev] .post-aside .ad-anchor:empty {
+html[data-dev] .post-aside .ad-anchor:empty,
+html[data-dev] .side .ad-anchor:empty {
   min-height: 250px;
   margin: 0;
 }

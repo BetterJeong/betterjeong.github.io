@@ -1,0 +1,72 @@
+# Done is better than perfect
+
+[![사이트 배포](https://github.com/BetterJeong/betterjeong.github.io/actions/workflows/deploy.yml/badge.svg)](https://github.com/BetterJeong/betterjeong.github.io/actions/workflows/deploy.yml)
+
+**https://betterjeong.github.io**
+
+Better Jeong의 블로그 저장소입니다. 개발 공부와 문제 해결 과정, 일상과 요즘 소식까지 배우고 겪은 것들을 기록합니다.
+
+## 만든 방식
+
+| 항목 | 사용한 것 |
+| --- | --- |
+| 사이트 | [Astro](https://astro.build) 정적 사이트 (2026년 12월까지는 Jekyll + Minimal Mistakes) |
+| 배포 | `master`에 올라오면 GitHub Actions가 빌드해 GitHub Pages로 배포 |
+| 댓글 | [utterances](https://utteranc.es) (GitHub 이슈, 글 주소별로 연결) |
+| 검색 | [Pagefind](https://pagefind.app) (빌드할 때 색인을 만드는 정적 검색) |
+| 수식 | KaTeX (빌드할 때 그림) |
+| 글꼴 | Pretendard |
+
+## 폴더 구조
+
+```
+_posts/<폴더>/YYYY-MM-DD-YYMMDDNN.md   글 (front matter 형식은 Jekyll 시절 그대로)
+_pages/                               소개, 개인정보처리방침
+assets/images/                        글 이미지, 요약 카드, 파비콘
+public/                               그대로 복사되는 파일 (robots.txt, 검색엔진 확인 파일)
+src/site.config.ts                    사이트 설정 (제목, 글쓴이, 댓글, 통계, 광고, 카테고리 색)
+src/lib/                              글 주소 규칙, 글 목록, 마크다운 처리
+src/pages/                            화면과 feed.xml, sitemap.xml, ads.txt, llms.txt
+src/components/, src/layouts/, src/styles/   디자인
+scripts/                              새 글 만들기, 글 검사, 요약 카드 만들기
+docs/                                 글쓰기 규칙과 자동 초안 설정
+```
+
+글 주소는 `/<카테고리 소문자>/<파일 이름 끝 YYMMDDNN>/`입니다(예: `/operating%20system/25072401/`). 댓글과 검색 노출이 이 주소에 연결되어 있어서, 기존 글의 파일 이름과 카테고리는 바꾸지 않습니다.
+
+## 로컬에서 보기
+
+Node 22.23 이상이 필요합니다.
+
+```bash
+npm install
+npm run dev       # http://localhost:4321 (광고 자리가 점선으로 보임)
+npm run build     # dist/에 사이트와 검색 색인을 만든다
+npm run preview   # 빌드 결과 보기 (검색은 여기서만 동작)
+```
+
+## 글 쓰기
+
+```bash
+# 새 글 파일 만들기 (파일 이름·폴더·front matter를 규칙에 맞춰 만든다)
+python scripts/new_post.py --category "Java" --title "제목" --excerpt "짧은 부제"
+
+# 요약 카드(대표 이미지) 만들기 (Pillow 필요)
+python scripts/make_card.py _posts/<폴더>/<파일>.md --point "핵심 정보" --embed
+
+# 바뀐 글 검사 (형식, 주소 규칙, 비밀 값, 확인 표시)
+python scripts/check_posts.py
+```
+
+Windows에서 출력이 깨지면 `PYTHONIOENCODING=utf-8`을 붙입니다.
+
+- 형식과 문체: [docs/style-guide.md](docs/style-guide.md)
+- 초안 작성 절차: [docs/drafting-workflow.md](docs/drafting-workflow.md)
+- AI 에이전트 작업 규칙: [AGENTS.md](AGENTS.md)
+- 글감 노트에서 초안 PR까지 자동으로 만드는 설정: [docs/automation/README.md](docs/automation/README.md)
+
+## 올리는 흐름
+
+1. 브랜치를 만들어 글이나 코드를 고치고 PR을 엽니다. `master`에 바로 올리지 않습니다.
+2. PR을 열면 [verify.yml](.github/workflows/verify.yml)이 글을 검사하고, 기준 브랜치와 PR을 각각 빌드해 기존 주소가 사라지지 않았는지, 내부 링크가 깨지지 않았는지 확인합니다.
+3. 병합하면 [deploy.yml](.github/workflows/deploy.yml)이 사이트를 빌드해 배포합니다.
