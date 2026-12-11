@@ -43,10 +43,11 @@ export function remarkDisplayMath() {
 /**
  * - 이미지: 늦게 불러오기(loading=lazy)로 첫 화면을 빠르게
  * - 표: 가로 스크롤 상자로 감싸 모바일에서 화면이 넘치지 않게
- * - 광고 자리: 두 번째 소제목(h2) 앞에 빈 표시를 넣는다. 광고 단위 ID가 있을 때만 그 자리에 광고가 들어간다.
+ * - 광고 자리: 글(_posts)의 두 번째 소제목(h2) 앞에 빈 표시를 넣는다. 광고 단위 ID가 있을 때만 그 자리에 광고가 들어간다.
+ *   소개·개인정보처리방침 같은 일반 페이지(_pages)에는 넣지 않는다.
  */
 export function rehypeContent() {
-  return (tree) => {
+  return (tree, file) => {
     visit(tree, 'element', (node, index, parent) => {
       if (node.tagName === 'img') {
         node.properties ||= {};
@@ -63,8 +64,9 @@ export function rehypeContent() {
       }
     });
 
+    const isPage = /[\\/]_pages[\\/]/.test(file?.path ?? '');
     const h2s = tree.children.filter((n) => n.type === 'element' && n.tagName === 'h2');
-    if (h2s.length >= 2) {
+    if (!isPage && h2s.length >= 2) {
       const at = tree.children.indexOf(h2s[1]);
       tree.children.splice(at, 0, {
         type: 'element',

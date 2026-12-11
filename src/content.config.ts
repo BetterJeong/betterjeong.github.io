@@ -48,6 +48,8 @@ const pages = defineCollection({
     last_modified_at: kstDate.optional(),
     noindex: z.boolean().optional(),
     sitemap: z.literal(false).optional(),
+    // 페이지 모양 이름 (예: resume → 소개 페이지를 이력서처럼)
+    class: z.string().optional(),
   }),
 });
 

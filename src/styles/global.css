@@ -691,6 +691,121 @@ main {
   font-size: 28px;
   margin: 12px 0 20px;
 }
+/* 소개 페이지 (_pages/about.md, class: resume): 장식 없는 이력서 모양 */
+.resume .prose {
+  font-size: 15.5px;
+  line-height: 1.75;
+}
+.resume-head {
+  display: flex;
+  align-items: center;
+  gap: 22px;
+  padding-bottom: 26px;
+  border-bottom: 1px solid var(--line);
+}
+.resume .prose .resume-photo {
+  width: 104px;
+  height: 104px;
+  flex: none;
+  border-radius: 50%;
+  object-fit: cover;
+}
+.resume .prose .resume-name {
+  margin: 0;
+  font-size: 28px;
+  letter-spacing: -0.02em;
+}
+.resume-name span {
+  margin-left: 6px;
+  font-size: 16px;
+  font-weight: 500;
+  color: var(--text-3);
+}
+.resume .prose .resume-role {
+  margin: 2px 0 10px;
+  color: var(--text-2);
+}
+.resume .prose .resume-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+  margin: 0;
+  font-size: 14px;
+}
+.resume .prose .resume-links a {
+  color: var(--text-2);
+}
+.resume .prose h2 {
+  margin: 44px 0 6px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--line);
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+.resume .prose h3 {
+  position: relative;
+  margin: 24px 0 2px;
+  padding-right: 150px;
+  font-size: 16.5px;
+}
+.resume .prose h3 a,
+.resume .prose li a {
+  color: inherit;
+  text-decoration: underline;
+  text-decoration-color: var(--accent-soft-2);
+  text-underline-offset: 3px;
+}
+.resume .prose h3 + p {
+  margin-bottom: 0.4em;
+  color: var(--text-2);
+}
+.resume .when {
+  position: absolute;
+  top: 3px;
+  right: 0;
+  font-size: 13.5px;
+  font-weight: 400;
+  letter-spacing: 0;
+  color: var(--text-3);
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.resume .prose ul:has(> li > .when) {
+  list-style: none;
+  padding-left: 0;
+  margin-top: 8px;
+}
+.resume .prose li:has(> .when) {
+  position: relative;
+  margin: 0;
+  padding: 9px 150px 9px 0;
+  border-bottom: 1px solid var(--line);
+}
+.resume .prose li > .when {
+  top: 11px;
+}
+@media (max-width: 560px) {
+  .resume-head {
+    flex-direction: column;
+    text-align: center;
+  }
+  .resume .prose .resume-links {
+    justify-content: center;
+  }
+  .resume .prose h3,
+  .resume .prose li:has(> .when) {
+    padding-right: 0;
+  }
+  .resume .when {
+    position: static;
+    display: block;
+    margin-top: 2px;
+  }
+}
+
 .not-found {
   text-align: center;
   padding-top: 64px;

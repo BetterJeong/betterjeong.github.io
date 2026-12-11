@@ -67,7 +67,7 @@ const pageContent = props.kind === 'page' ? await render(props.page) : undefined
       noindex={props.page.data.noindex}
       math={hasMath(props.page)}
     >
-      <article class="page wrap">
+      <article class:list={['page', 'wrap', props.page.data.class]}>
         {props.page.data.title && <h1 class="page-title">{props.page.data.title}</h1>}
         <div class="prose">
           <pageContent.Content />
