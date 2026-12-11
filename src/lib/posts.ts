@@ -101,10 +101,6 @@ export function postDescription(post: Post): string {
   return post.data.excerpt ? `${post.data.excerpt.trim()} — ${body}` : body;
 }
 
-/** 한국어 기준 분당 500자 정도로 읽는다고 보고 계산 */
-export const readingMinutes = (post: Post): number =>
-  Math.max(1, Math.round(postText(post).replace(/\s/g, '').length / 500));
-
 export const hasMath = (post: Post | Page): boolean => (post.rendered?.html ?? '').includes('class="katex');
 
 /* ───────── 카테고리 색 ───────── */
