@@ -2,6 +2,7 @@
 import { SITE } from '../site.config';
 import Icon from './Icon.astro';
 
+const { wide = false } = Astro.props;
 const here = Astro.url.pathname;
 const nav = [
   { href: '/categories/', label: '카테고리' },
@@ -9,7 +10,7 @@ const nav = [
 ];
 ---
 
-<header class="site-header wrap-wide">
+<header class:list={['site-header', wide ? 'wrap-wide' : 'wrap']}>
   <a class="brand" href="/" aria-label={`${SITE.name} 홈`}>
     <img src={SITE.logo} alt="" width="30" height="30" />
     <span>{SITE.name}</span>

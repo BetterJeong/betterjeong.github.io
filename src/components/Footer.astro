@@ -1,10 +1,11 @@
 ---
 import { SITE } from '../site.config';
 import Icon from './Icon.astro';
+const { wide = false } = Astro.props;
 const year = new Date().getFullYear();
 ---
 
-<footer class="site-footer wrap-wide">
+<footer class:list={['site-footer', wide ? 'wrap-wide' : 'wrap']}>
   <p class="footer-links">
     <a href="/about/">소개</a>
     <a href="/categories/">카테고리</a>
