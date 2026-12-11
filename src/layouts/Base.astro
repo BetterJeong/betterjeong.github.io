@@ -10,9 +10,11 @@ interface Props extends SeoProps {
   math?: boolean;
   /** false면 이 페이지에는 광고 코드를 넣지 않는다 (front matter ads: false) */
   ads?: boolean;
+  /** true면 머리말·꼬리말을 넓은 폭(본문 + 오른쪽 목차)에 맞춘다. 기본은 본문 폭 */
+  wide?: boolean;
 }
 
-const { math = false, ads = true, ...seo } = Astro.props;
+const { math = false, ads = true, wide = false, ...seo } = Astro.props;
 const isProd = import.meta.env.PROD;
 const { client, slots } = SITE.adsense;
 const adsOn = Boolean(isProd && client && ads);
@@ -73,11 +75,11 @@ const host = new URL(SITE.url).hostname;
   </head>
   <body>
     <a class="skip" href="#main">본문으로 건너뛰기</a>
-    <Header />
+    <Header wide={wide} />
     <main id="main">
       <slot />
     </main>
-    <Footer />
+    <Footer wide={wide} />
     {
       adsOn && hasSlots && (
         <script is:inline define:vars={{ client, slots }}>

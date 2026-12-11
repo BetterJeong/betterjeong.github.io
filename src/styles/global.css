@@ -111,7 +111,8 @@ img {
   padding: 0 22px;
 }
 .wrap-wide {
-  max-width: 1080px;
+  /* 본문 740 + 간격 56 + 목차 220 + 좌우 여백 → 머리말 양 끝이 본문 왼쪽·목차 오른쪽과 맞는다 */
+  max-width: 1060px;
   margin: 0 auto;
   padding: 0 22px;
 }

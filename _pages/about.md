@@ -34,8 +34,7 @@ AI Engineer
 
 Backend Developer · 프리랜서
 
-MVNE 오더 시스템 운영 개발  
-Spring Framework, MyBatis
+MVNE 오더 시스템 운영 개발
 
 ### [DeepSeers](https://deepseers.com/) <span class="when">2024.07 – 2025.08</span>
 
