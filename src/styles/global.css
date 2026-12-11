@@ -599,9 +599,9 @@ main {
   border-radius: var(--radius);
 }
 .author-box img {
-  width: 56px;
-  height: 56px;
-  border-radius: 50%;
+  width: 60px;
+  height: 60px;
+  border-radius: 12px;
   object-fit: cover;
   flex: none;
 }
@@ -704,10 +704,10 @@ main {
   border-bottom: 1px solid var(--line);
 }
 .resume .prose .resume-photo {
-  width: 104px;
-  height: 104px;
+  width: 120px;
+  height: 120px;
   flex: none;
-  border-radius: 50%;
+  border-radius: 16px;
   object-fit: cover;
 }
 .resume .prose .resume-name {
