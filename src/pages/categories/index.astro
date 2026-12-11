@@ -2,41 +2,45 @@
 // /categories/ : 카테고리별 전체 글. 예전 페이지의 #앵커(#operating-system)도 그대로 둔다.
 import Base from '../../layouts/Base.astro';
 import PostRow from '../../components/PostRow.astro';
+import SideBar from '../../components/SideBar.astro';
 import { categoryAnchor, categoryUrl, getPosts, postsByCategory, toneOf } from '../../lib/posts';
 
 const groups = [...postsByCategory(await getPosts()).entries()].sort((a, b) => b[1].length - a[1].length);
 ---
 
-<Base title="Categories" description="Better Jeong 블로그의 카테고리별 글 목록입니다." path="/categories/">
-  <div class="wrap">
-    <section class="intro intro-small">
-      <h1 class="list-title">카테고리</h1>
-    </section>
-    <nav class="cat-grid" aria-label="카테고리">
+<Base title="Categories" description="Better Jeong 블로그의 카테고리별 글 목록입니다." path="/categories/" wide>
+  <div class="list-layout wrap-wide">
+    <div class="list-main">
+      <section class="intro intro-small">
+        <h1 class="list-title">카테고리</h1>
+      </section>
+      <nav class="cat-grid" aria-label="카테고리">
+        {
+          groups.map(([cat, list]) => (
+            <a class={`cat-chip tone-${toneOf(cat)}`} href={`#${categoryAnchor(cat)}`}>
+              <span class="dot" aria-hidden="true" />
+              {cat}
+              <span class="count">{list.length}</span>
+            </a>
+          ))
+        }
+      </nav>
       {
         groups.map(([cat, list]) => (
-          <a class={`cat-chip tone-${toneOf(cat)}`} href={`#${categoryAnchor(cat)}`}>
-            <span class="dot" aria-hidden="true" />
-            {cat}
-            <span class="count">{list.length}</span>
-          </a>
+          <section class="cat-section" id={categoryAnchor(cat)}>
+            <h2 class="cat-heading">
+              <a href={categoryUrl(cat)}>{cat}</a>
+              <span class="count">{list.length}</span>
+            </h2>
+            <ul class="post-list">
+              {list.map((post) => (
+                <PostRow post={post} showCategory={false} />
+              ))}
+            </ul>
+          </section>
         ))
       }
-    </nav>
-    {
-      groups.map(([cat, list]) => (
-        <section class="cat-section" id={categoryAnchor(cat)}>
-          <h2 class="cat-heading">
-            <a href={categoryUrl(cat)}>{cat}</a>
-            <span class="count">{list.length}</span>
-          </h2>
-          <ul class="post-list">
-            {list.map((post) => (
-              <PostRow post={post} showCategory={false} />
-            ))}
-          </ul>
-        </section>
-      ))
-    }
+    </div>
+    <SideBar />
   </div>
 </Base>
