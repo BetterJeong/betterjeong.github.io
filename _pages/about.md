@@ -1,6 +1,7 @@
 ---
 title: ""
 permalink: /about/
+last_modified_at: 2026-12-11
 layout: single
 class: resume
 description: "나은정(Better Jeong) 소개. AI 엔지니어로 일하며 백엔드·컴퓨터 비전 소프트웨어를 개발해 온 경력과 논문, 활동을 정리했습니다."

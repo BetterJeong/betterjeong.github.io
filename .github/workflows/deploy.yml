@@ -3,10 +3,16 @@
 # (Jekyll 시절에는 "Deploy from a branch"였다. 이 브랜치를 병합할 때 함께 바꾼다.)
 name: 사이트 배포
 
+# 배포가 끝나면 새로 생기거나 바뀐 주소를 IndexNow로 빙·네이버 등에 알린다 (scripts/indexnow.py).
 on:
   push:
     branches: [master]
   workflow_dispatch:
+    inputs:
+      indexnow_all:
+        description: '사이트맵의 모든 주소를 IndexNow로 알리기 (처음 한 번 전체를 알릴 때만)'
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -19,6 +25,8 @@ jobs:
   build:
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    outputs:
+      indexnow_urls: ${{ steps.indexnow.outputs.urls }}
     steps:
       - name: 저장소 가져오기
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -41,6 +49,21 @@ jobs:
         with:
           path: dist
 
+      # 지금 사이트에 올라가 있는 사이트맵과 새 사이트맵을 비교한다. 실패해도 배포는 계속한다.
+      - name: IndexNow로 알릴 주소 고르기
+        id: indexnow
+        continue-on-error: true
+        env:
+          INDEXNOW_ALL: ${{ inputs.indexnow_all }}
+        run: |
+          curl -sfL --max-time 30 "https://betterjeong.github.io/sitemap.xml?run=${GITHUB_RUN_ID}" \
+            -o "$RUNNER_TEMP/old-sitemap.xml" || echo "배포 전 사이트맵을 받지 못함"
+          if [ "$INDEXNOW_ALL" = "true" ]; then
+            python3 scripts/indexnow.py pick --new dist/sitemap.xml --all
+          else
+            python3 scripts/indexnow.py pick --old "$RUNNER_TEMP/old-sitemap.xml" --new dist/sitemap.xml
+          fi
+
   deploy:
     needs: build
     runs-on: ubuntu-latest
@@ -55,3 +78,23 @@ jobs:
       - name: GitHub Pages에 배포
         id: deployment
         uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
+
+  # 검색엔진 쪽 오류는 경고만 남긴다. 구글은 IndexNow에 참여하지 않는다.
+  indexnow:
+    needs: [build, deploy]
+    if: needs.build.outputs.indexnow_urls != '' && needs.build.outputs.indexnow_urls != '[]'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: 저장소 가져오기
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            scripts
+            public
+
+      - name: 검색엔진에 바뀐 주소 알리기 (IndexNow)
+        env:
+          URLS: ${{ needs.build.outputs.indexnow_urls }}
+        run: python3 scripts/indexnow.py send --urls "$URLS"
