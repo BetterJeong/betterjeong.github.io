@@ -1,5 +1,5 @@
 ---
-// 홈·카테고리 목록 오른쪽 사이드바. 넓은 화면(1081px 이상)에서만 보인다.
+// 홈·카테고리·소개·개인정보처리방침 화면 오른쪽 사이드바. 넓은 화면(1081px 이상)에서만 보인다.
 // 글 화면의 본문 + 목차와 같은 틀이라 화면을 옮겨 다녀도 양 끝이 같은 자리에 있다.
 import { SITE } from '../site.config';
 import { categoryUrl, getPosts, postsByCategory, toneOf } from '../lib/posts';
@@ -10,18 +10,32 @@ interface Props {
 }
 const { current } = Astro.props;
 const { author } = SITE;
+// 소개 페이지는 본문 맨 위에 같은 사진·이름이 있으므로 프로필 카드를 빼고 카테고리만 보여 준다
+const showProfile = !Astro.url.pathname.startsWith('/about/');
 const groups = [...postsByCategory(await getPosts()).entries()].sort((a, b) => b[1].length - a[1].length);
 ---
 
 <aside class="side" aria-label="블로그 소개와 카테고리" data-pagefind-ignore>
-  <section class="side-card side-profile">
-    <img src={author.avatar} alt="" width="72" height="72" loading="lazy" />
-    <p class="side-name"><a href="/about/" rel="author">{author.name}</a></p>
-    <p class="side-bio">{author.bio}</p>
-    <p class="side-links">
-      {author.links.map((l) => <a href={l.url} rel="me noopener" target="_blank">{l.label}</a>)}
-    </p>
-  </section>
+  {
+    showProfile && (
+      <section class="side-card side-profile">
+        <img src={author.avatar} alt="" width="72" height="72" loading="lazy" />
+        <p class="side-name">
+          <a href="/about/" rel="author">
+            {author.name}
+          </a>
+        </p>
+        <p class="side-bio">{author.bio}</p>
+        <p class="side-links">
+          {author.links.map((l) => (
+            <a href={l.url} rel="me noopener" target="_blank">
+              {l.label}
+            </a>
+          ))}
+        </p>
+      </section>
+    )
+  }
 
   <nav class="side-card" aria-label="카테고리">
     <p class="side-title"><a href="/categories/">카테고리</a></p>
