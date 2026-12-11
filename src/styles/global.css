@@ -948,6 +948,19 @@ html[data-dev] .post-aside .ad-anchor:empty {
 .align-center .prose blockquote {
   border-left: 0;
   border-radius: 12px;
+  /* 요약 상자: 내용 폭만큼 가운데에 두고, 상자 안 줄은 왼쪽 정렬 (좁은 화면에서 줄이 넘어가도 자연스럽게) */
+  display: table;
+  margin-inline: auto;
+  text-align: left;
+}
+/* 가운데 정렬 글의 굵은 글씨는 형광펜처럼 (요약 상자 안 이름표는 그대로) */
+.align-center .prose strong {
+  padding: 0 2px;
+  background: linear-gradient(transparent 58%, color-mix(in srgb, var(--accent-soft-2) 70%, transparent) 58%);
+}
+.align-center .prose blockquote strong {
+  padding: 0;
+  background: none;
 }
 .align-center .prose pre {
   text-align: left;

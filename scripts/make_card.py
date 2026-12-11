@@ -11,7 +11,7 @@
 
 - 이미지: assets/images/<YYMMDDNN>/card.png
 - front matter에 header.og_image와 header.teaser를 넣는다 (검색·공유 미리보기 대표 이미지).
-- --embed: 본문 첫 번째 '## ' 소제목 앞에 카드 이미지를 넣는다 (이미 있으면 건너뜀).
+- --embed: 본문 인사 문단 두 개 다음(그 전에 '## ' 소제목이 있으면 그 앞)에 카드 이미지를 넣는다 (이미 있으면 건너뜀).
 - --point: 카드에 넣을 핵심 정보 한 줄 (최대 3개, 한 줄 20자 안팎 권장).
 - 필요: Pillow (python -m pip install pillow), 한글 글꼴.
   글꼴은 --font, 환경 변수 BLOG_CARD_FONT, 아래 FONT_CANDIDATES 순서로 찾는다.
@@ -280,12 +280,27 @@ def embed(path: Path, image_url: str, alt: str) -> str:
     text = path.read_text(encoding="utf-8")
     if image_url in text.split("\n---\n", 1)[-1]:
         return "본문에 이미 카드가 있다"
-    m = re.search(r"^## ", text, re.M)
-    if not m:
-        return "본문에 '## ' 소제목이 없어 카드를 넣지 않았다"
+    # 인사 문단 두 개 다음에 넣는다. 그 전에 '## ' 소제목이 나오면 소제목 앞에 넣는다.
+    # (제목 '# ', 안내 인용문 '>', 주석 '<!--' 덩어리는 문단으로 세지 않는다)
+    body_start = text.find("\n---\n") + 5
+    blocks = [m.start() + body_start for m in re.finditer(r"(?:^[^\S\n]*\S.*(?:\n|$))+", text[body_start:], re.M)]
+    at, paras = None, 0
+    for i, start in enumerate(blocks):
+        line = text[start:].lstrip()
+        if line.startswith("## "):
+            at = start
+            break
+        if line.startswith(("# ", ">", "<!--")):
+            continue
+        paras += 1
+        if paras == 2:
+            at = blocks[i + 1] if i + 1 < len(blocks) else None
+            break
+    if at is None:
+        return "카드를 넣을 자리(인사 문단 두 개 다음)를 찾지 못해 넣지 않았다"
     tag = f"![{alt}]({image_url})\n\n"
-    path.write_text(text[: m.start()] + tag + text[m.start():], encoding="utf-8", newline="\n")
-    return "본문 첫 소제목 앞에 카드를 넣었다"
+    path.write_text(text[:at] + tag + text[at:], encoding="utf-8", newline="\n")
+    return "본문 인사 문단 다음에 카드를 넣었다"
 
 
 def site_title() -> str:
@@ -309,7 +324,7 @@ def main() -> int:
     ap.add_argument("post", nargs="?")
     ap.add_argument("--point", action="append", default=[], help="카드에 넣을 핵심 정보 한 줄 (최대 3개)")
     ap.add_argument("--title", help="카드 제목 (기본: 글 제목에서 [카테고리] 뺀 것)")
-    ap.add_argument("--embed", action="store_true", help="본문 첫 소제목 앞에 카드 이미지를 넣는다")
+    ap.add_argument("--embed", action="store_true", help="본문 인사 문단 다음에 카드 이미지를 넣는다")
     ap.add_argument("--site-default", action="store_true", help="사이트 기본 공유 이미지(og-default.png)를 만든다")
     ap.add_argument("--font")
     args = ap.parse_args()
