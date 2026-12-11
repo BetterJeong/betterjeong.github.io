@@ -31,6 +31,7 @@ const posts = defineCollection({
     published: z.boolean().optional(),
     noindex: z.boolean().optional(),
     sitemap: z.union([z.literal(false), z.looseObject({})]).optional(),
+    // AI 도움을 받은 글 표시 (기록용, 화면에는 보이지 않는다)
     ai_assisted: z.boolean().optional(),
     // center면 본문을 가운데 정렬한다 (네이버 블로그처럼). 없으면 왼쪽 정렬
     align: z.enum(['left', 'center']).optional(),
