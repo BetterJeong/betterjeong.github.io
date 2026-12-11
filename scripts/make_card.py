@@ -1,6 +1,6 @@
-"""글의 요약 카드 이미지(1200x630 PNG)를 만든다. 글자와 간단한 도형만 그리고 다른 곳의 그림은 넣지 않는다.
+"""글의 요약 카드 이미지(1200x630 PNG)를 만든다. 글자와 둥근 사각형만 그리고 다른 곳의 그림은 넣지 않는다.
 
-사이트 디자인(파스텔 색, 둥근 모양)에 맞춰 글의 카테고리 색으로 그린다.
+사이트와 같은 카테고리 파스텔 색 바탕에 흰 카드 한 장을 놓고 가운데 정렬로 쓴다. 장식은 넣지 않는다.
 카테고리 색은 src/site.config.ts의 categoryTones와 src/styles/global.css의 .tone-* 색을 그대로 읽는다.
 
 사용법:
@@ -19,7 +19,6 @@
 from __future__ import annotations
 
 import argparse
-import math
 import os
 import re
 import sys
@@ -53,11 +52,12 @@ SERIF_CANDIDATES = [
 ]
 TONE_NAMES = ["pink", "teal", "purple", "amber", "blue", "green", "coral"]  # src/lib/posts.ts의 TONES와 같은 순서
 FALLBACK_TONE = ("#fbeaf0", "#72243e", "#ed93b1")  # (바탕, 글자, 점) = 사이트 분홍
+TITLE = "#1d1d22"  # global.css --text
 TEXT = "#4a4452"
-LOGO = ROOT / "assets" / "images" / "flower_88x88.png"
+MUTED = "#8a8a94"  # global.css --text-3
 SITE_DEFAULT = {
     "pill": "Better Jeong",
-    "points": ["운영체제", "알고리즘", "AI 공부", "요즘 소식"],  # site.config.ts의 tagline과 맞춘다
+    "points": ["운영체제 · 알고리즘 · AI 공부 · 요즘 소식"],  # site.config.ts의 tagline과 맞춘다
     "footer": "betterjeong.github.io",
 }
 
@@ -179,70 +179,8 @@ def tone_for(category: str | None) -> tuple[str, str, str]:
     return tones.get(name) or tones.get("pink") or FALLBACK_TONE
 
 
-# ───────── 도형 ─────────
-
 def P(*values: float) -> list[int]:
     return [round(v * SS) for v in values]
-
-
-def sparkle(d: ImageDraw.ImageDraw, cx: float, cy: float, r: float, fill: str) -> None:
-    """네 갈래 반짝이."""
-    pts = []
-    for i in range(48):
-        t = 2 * math.pi * i / 48
-        # 아스트로이드 곡선: 가운데가 오목한 반짝이 모양
-        pts.append((cx + r * math.cos(t) ** 3, cy + r * math.sin(t) ** 3))
-    d.polygon([(x * SS, y * SS) for x, y in pts], fill=fill)
-
-
-def heart(d: ImageDraw.ImageDraw, cx: float, cy: float, size: float, fill: str) -> None:
-    pts = []
-    for i in range(64):
-        t = 2 * math.pi * i / 64
-        x = 16 * math.sin(t) ** 3
-        y = 13 * math.cos(t) - 5 * math.cos(2 * t) - 2 * math.cos(3 * t) - math.cos(4 * t)
-        pts.append((cx + x * size / 32, cy - (y + 2.5) * size / 32))
-    d.polygon([(x * SS, y * SS) for x, y in pts], fill=fill)
-
-
-def stitch_points(x0: float, y0: float, x1: float, y1: float, rad: float, step: float) -> list[tuple[float, float]]:
-    """둥근 사각형 테두리를 따라 step 간격으로 찍을 점."""
-    path: list[tuple[float, float]] = []
-
-    def arc(cx: float, cy: float, a0: float, a1: float) -> None:
-        for i in range(25):
-            a = math.radians(a0 + (a1 - a0) * i / 24)
-            path.append((cx + rad * math.cos(a), cy + rad * math.sin(a)))
-
-    arc(x1 - rad, y0 + rad, -90, 0)
-    arc(x1 - rad, y1 - rad, 0, 90)
-    arc(x0 + rad, y1 - rad, 90, 180)
-    arc(x0 + rad, y0 + rad, 180, 270)
-    path.append(path[0])
-    total = sum(math.dist(a, b) for a, b in zip(path, path[1:]))
-    step = total / round(total / step)  # 시작점과 끝점이 겹치지 않게 간격을 맞춘다
-    out, carry = [], 0.0
-    for (ax, ay), (bx, by) in zip(path, path[1:]):
-        seg = math.dist((ax, ay), (bx, by))
-        t = carry
-        while t < seg:
-            out.append((ax + (bx - ax) * t / seg, ay + (by - ay) * t / seg))
-            t += step
-        carry = t - seg
-    return out
-
-
-def paste_logo(img: Image.Image, x: float, y: float, size: float, color: str) -> bool:
-    """사이트 로고(꽃 선화)를 color로 칠해서 붙인다."""
-    if not LOGO.exists():
-        return False
-    src = Image.open(LOGO).convert("RGBA")
-    # 꽃잎 안쪽이 흰색으로 채워져 있으므로 어두운 선만 남긴다 (투명도 × 어두운 정도)
-    lines = Image.eval(src.convert("L"), lambda v: 255 - v)
-    mask = Image.composite(lines, Image.new("L", src.size, 0), src.split()[-1])
-    mask = mask.resize((round(size * SS),) * 2, Image.LANCZOS)
-    img.paste(Image.new("RGB", mask.size, color), (round(x * SS), round(y * SS)), mask)
-    return True
 
 
 # ───────── 카드 ─────────
@@ -256,121 +194,68 @@ def draw_card(
     fonts: Fonts,
     title_fonts: Fonts | None = None,
 ) -> Image.Image:
-    bg, ink, dot = tone
+    """카테고리 색 바탕 위에 둥근 흰 카드 한 장. 알약(카테고리), 제목, 핵심 정보 줄, 주소를 가운데 정렬로 쓴다."""
+    bg, ink, _dot = tone
     title_fonts = title_fonts or fonts
     img = Image.new("RGB", (W * SS, H * SS), bg)
     d = ImageDraw.Draw(img)
 
-    # 바탕: 카드 뒤로 살짝 보이는 동그라미
-    blob = mix(bg, dot, 0.3)
-    for cx, cy, rad in ((92, 64, 130), (1146, 596, 170), (1168, 92, 52), (34, 566, 46)):
-        d.ellipse(P(cx - rad, cy - rad, cx + rad, cy + rad), fill=blob)
-
-    # 그림자와 흰 카드, 안쪽 점선 테두리
-    x0, y0, x1, y1 = 64, 54, W - 64, H - 54
+    # 옅은 그림자와 흰 카드
+    x0, y0, x1, y1 = 60, 50, W - 60, H - 50
     shadow = Image.new("L", img.size, 0)
-    ImageDraw.Draw(shadow).rounded_rectangle(P(x0, y0 + 12, x1, y1 + 12), radius=46 * SS, fill=80)
-    shadow = shadow.filter(ImageFilter.GaussianBlur(16 * SS))
-    img.paste(Image.new("RGB", img.size, mix(bg, ink, 0.35)), (0, 0), shadow)
-    d.rounded_rectangle(P(x0, y0, x1, y1), radius=46 * SS, fill="#ffffff")
-    stitch = mix("#ffffff", dot, 0.5)
-    for px, py in stitch_points(x0 + 16, y0 + 16, x1 - 16, y1 - 16, 32, 15):
-        d.ellipse(P(px - 2.2, py - 2.2, px + 2.2, py + 2.2), fill=stitch)
-
-    # 반짝이·하트 장식 (오른쪽 위, 왼쪽 아래)
-    sparkle(d, x1 - 96, y0 + 78, 26, dot)
-    sparkle(d, x1 - 58, y0 + 122, 13, mix("#ffffff", dot, 0.55))
-    d.ellipse(P(x1 - 138 - 5, y0 + 124 - 5, x1 - 138 + 5, y0 + 124 + 5), fill=mix("#ffffff", dot, 0.45))
-    sparkle(d, x0 + 86, y1 - 96, 18, mix("#ffffff", dot, 0.6))
-    heart(d, x0 + 126, y1 - 64, 22, mix("#ffffff", dot, 0.75))
+    ImageDraw.Draw(shadow).rounded_rectangle(P(x0, y0 + 10, x1, y1 + 10), radius=36 * SS, fill=60)
+    shadow = shadow.filter(ImageFilter.GaussianBlur(14 * SS))
+    img.paste(Image.new("RGB", img.size, mix(bg, ink, 0.3)), (0, 0), shadow)
+    d.rounded_rectangle(P(x0, y0, x1, y1), radius=36 * SS, fill="#ffffff")
 
     # 위쪽 알약 (카테고리)
     pill_font = fonts.get(26, 700)
-    pw = text_w(pill_font, pill) + 46
-    d.rounded_rectangle(P((W - pw) / 2, 98, (W + pw) / 2, 146), radius=24 * SS, fill=bg)
-    d.text(P(W / 2, 122), pill, font=pill_font, fill=ink, anchor="mm")
+    pw = text_w(pill_font, pill) + 44
+    d.rounded_rectangle(P((W - pw) / 2, 104, (W + pw) / 2, 150), radius=23 * SS, fill=bg)
+    d.text(P(W / 2, 127), pill, font=pill_font, fill=ink, anchor="mm")
 
     # 제목과 핵심 정보: 모두 들어갈 때까지 제목 글자를 줄이고, 가장 작게 해도 넘치면 핵심 정보를 줄인다
-    top, bottom = 168, 486
-    max_w, title_w = 860, 920  # 핵심 정보 칸 폭, 제목 칸 폭 (제목은 장식과 겹치지 않는 높이라 조금 더 넓다)
-    chip_font = fonts.get(26, 600)
-    chip_h, chip_gap, row_gap, chips_top = 50, 12, 12, 30
-    chip_pad = 22 + 26 + 22  # 왼쪽 여백 + 하트 + 오른쪽 여백
+    top, bottom, max_w = 176, 504, 920
+    point_font = fonts.get(27, 500)
+    point_lh, gap = 44, 26
 
-    def chip_rows(pts: list[str]) -> list[list[tuple[str, float]]]:
-        rows: list[list[tuple[str, float]]] = []
-        cur: list[tuple[str, float]] = []
-        cur_w = 0.0
-        for p in pts:
-            w = min(text_w(chip_font, p) + chip_pad, max_w)
-            if cur and cur_w + chip_gap + w > max_w:
-                rows.append(cur)
-                cur, cur_w = [], 0.0
-            cur_w += (chip_gap if cur else 0) + w
-            cur.append((p, w))
-        if cur:
-            rows.append(cur)
-        return rows
+    def need(n_lines: int, lh: float, n_pts: int) -> float:
+        return n_lines * lh + (gap + n_pts * point_lh if n_pts else 0)
 
-    def need(n_lines: int, lh: float, rows: list) -> float:
-        return n_lines * lh + (chips_top + len(rows) * chip_h + (len(rows) - 1) * row_gap if rows else 0)
-
-    sizes = (66, 60, 54, 48)
+    sizes = (64, 58, 52, 46)
     layout = None
     for size in sizes:
         title_font = title_fonts.get(size, 800)
-        lines, lh = wrap(title, title_font, title_w), size * 1.3
-        rows = chip_rows(points)
-        if len(lines) <= 3 and need(len(lines), lh, rows) <= bottom - top:
-            layout = (size, title_font, lines, lh, rows)
+        lines, lh = wrap(title, title_font, max_w), size * 1.25
+        if len(lines) <= 3 and need(len(lines), lh, len(points)) <= bottom - top:
+            layout = (title_font, lines, lh, list(points))
             break
     if layout is None:
-        size = sizes[-1]
-        title_font = title_fonts.get(size, 800)
-        lines, lh = wrap(title, title_font, title_w), size * 1.3
+        title_font = title_fonts.get(sizes[-1], 800)
+        lines, lh = wrap(title, title_font, max_w), sizes[-1] * 1.25
         if len(lines) > 3:
             lines = lines[:3]
             lines[-1] = lines[-1][:-1] + "…"
         pts = list(points)
-        while pts and need(len(lines), lh, chip_rows(pts)) > bottom - top:
+        while pts and need(len(lines), lh, len(pts)) > bottom - top:
             pts.pop()
-        if len(pts) < len(points):
-            print(f"참고: 공간이 모자라 핵심 정보 {len(points) - len(pts)}개를 뺐다", file=sys.stderr)
-        layout = (size, title_font, lines, lh, chip_rows(pts))
-    size, title_font, lines, lh, rows = layout
+        layout = (title_font, lines, lh, pts)
+    title_font, lines, lh, pts = layout
+    if len(pts) < len(points):
+        print(f"참고: 공간이 모자라 핵심 정보 {len(points) - len(pts)}개를 뺐다", file=sys.stderr)
 
-    y = top + (bottom - top - need(len(lines), lh, rows)) / 2
-    marker = mix(bg, dot, 0.35)
+    y = top + (bottom - top - need(len(lines), lh, len(pts))) / 2
     for line in lines:
-        lw = text_w(title_font, line)
-        mid = y + lh / 2
-        # 형광펜: 글자 아래쪽에 연한 카테고리 색
-        d.rounded_rectangle(P((W - lw) / 2 - 10, mid + size * 0.06, (W + lw) / 2 + 10, mid + size * 0.44), radius=8 * SS, fill=marker)
-        d.text(P(W / 2, mid), line, font=title_font, fill=ink, anchor="mm")
+        d.text(P(W / 2, y + lh / 2), line, font=title_font, fill=TITLE, anchor="mm")
         y += lh
+    if pts:
+        y += gap
+        for p in pts:
+            d.text(P(W / 2, y + point_lh / 2), ellipsize(p, point_font, max_w), font=point_font, fill=TEXT, anchor="mm")
+            y += point_lh
 
-    if rows:
-        y += chips_top
-        chip_fill, chip_line = mix("#ffffff", bg, 0.55), mix("#ffffff", dot, 0.45)
-        for row in rows:
-            row_w = sum(w for _, w in row) + chip_gap * (len(row) - 1)
-            x = (W - row_w) / 2
-            for text, w in row:
-                d.rounded_rectangle(P(x, y, x + w, y + chip_h), radius=chip_h / 2 * SS, fill=chip_fill, outline=chip_line, width=2 * SS)
-                heart(d, x + 22 + 10, y + chip_h / 2, 20, dot)
-                d.text(P(x + 22 + 26, y + chip_h / 2), ellipsize(text, chip_font, w - chip_pad), font=chip_font, fill=TEXT, anchor="lm")
-                x += w + chip_gap
-            y += chip_h + row_gap
-
-    # 아래쪽: 로고 + 주소·날짜
-    foot_font = fonts.get(22, 500)
-    foot_color = mix(ink, "#ffffff", 0.3)
-    logo, gap = 34, 10
-    fw = logo + gap + text_w(foot_font, footer)
-    fx, fy = (W - fw) / 2, y1 - 46
-    if not paste_logo(img, fx, fy - logo / 2, logo, foot_color):
-        fx -= (logo + gap) / 2
-    d.text(P(fx + logo + gap, fy), footer, font=foot_font, fill=foot_color, anchor="lm")
+    # 아래쪽: 주소·날짜
+    d.text(P(W / 2, y1 - 44), footer, font=fonts.get(22, 500), fill=MUTED, anchor="mm")
 
     return img.resize((W, H), Image.LANCZOS)
 
@@ -459,7 +344,7 @@ def main() -> int:
     date = str(post.data.get("date", ""))[:10].replace("-", ".")
     points = [p.strip() for p in args.point if p.strip()][:3]
 
-    img = draw_card(title, category, points, f"betterjeong.github.io  ·  {date} 기준", tone_for(category), fonts)
+    img = draw_card(title, category, points, f"betterjeong.github.io  ·  {date}", tone_for(category), fonts)
     out = ROOT / "assets" / "images" / post.slug / "card.png"
     out.parent.mkdir(parents=True, exist_ok=True)
     img.save(out, optimize=True)
