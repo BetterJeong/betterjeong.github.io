@@ -24,7 +24,7 @@ description: "나은정(Better Jeong) 소개. AI 엔지니어로 일하며 백�
 
 ## Experience
 
-### 노블로지스(주) <span class="when">2026.11 – 현재</span>
+### [노블로지스(주)](https://noblelogis.com/?lang=ko) <span class="when">2026.11 – 현재</span>
 
 AI Engineer
 
