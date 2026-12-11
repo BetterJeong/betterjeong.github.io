@@ -6,9 +6,9 @@ export const SITE = {
   title: 'Done is better than perfect',
   name: 'Better Jeong',
   // 홈 화면 큰 제목 아래 한 줄 소개
-  tagline: '운영체제, 알고리즘, AI 공부와 요즘 소식',
+  tagline: '배우고 겪은 것들을 기록해요',
   description:
-    'Better Jeong의 개발 블로그입니다. 운영체제·컴퓨터 구조·알고리즘·디자인 패턴과 PyTorch·NLP 학습 기록, 개발하며 겪은 문제 해결 과정을 정리합니다.',
+    'Better Jeong의 블로그입니다. 개발 공부와 문제 해결 과정, 일상과 요즘 소식까지 배우고 겪은 것들을 기록합니다.',
   locale: 'ko-KR',
   logo: '/assets/images/flower_88x88.png',
   // 공유 미리보기 기본 이미지 (1200x630)
