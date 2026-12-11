@@ -125,22 +125,30 @@ main {
   display: flex;
   justify-content: space-between;
   align-items: center;
+  gap: 12px;
   height: 68px;
 }
 .brand {
   display: flex;
   align-items: center;
   gap: 10px;
+  min-width: 0;
   font-weight: 600;
   font-size: 16px;
+  line-height: 1.25;
+}
+.brand span {
+  text-wrap: balance;
 }
 .brand img {
+  flex: none;
   width: 30px;
   height: 30px;
   border-radius: 50%;
   background: var(--accent-soft);
 }
 .site-nav {
+  flex: none;
   display: flex;
   align-items: center;
   gap: 4px;
@@ -158,6 +166,29 @@ main {
 }
 .icon-link {
   display: inline-flex;
+}
+/* 폰 화면에서는 사이트 제목이 두 줄로 접힌다 (Done is better / than perfect) */
+@media (max-width: 480px) {
+  .site-header {
+    gap: 8px;
+  }
+  .brand {
+    gap: 8px;
+    font-size: 15px;
+  }
+  .brand img {
+    width: 28px;
+    height: 28px;
+  }
+  .site-nav a {
+    padding: 6px 8px;
+  }
+}
+/* 아주 좁은 폰(360px 이하)에서는 로고를 빼서 제목이 세 줄이 되지 않게 */
+@media (max-width: 360px) {
+  .brand img {
+    display: none;
+  }
 }
 .site-footer {
   margin-top: 96px;
