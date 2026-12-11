@@ -21,7 +21,7 @@
 - 글 주소 = `/<카테고리 소문자>/<파일 이름 끝 YYMMDDNN>/` (예: `/operating%20system/25072401/`). 폴더 이름은 주소와 무관하다.
 - `comments.repo: BetterJeong/blog-comments`는 utterances 댓글 저장소다. 글 주소(pathname)별로 댓글이 연결되어 있다.
 - `/feed.xml`, `/sitemap.xml`, `/ads.txt` 경로 (검색엔진·애드센스에 등록되어 있다)
-- `public/`의 검색엔진 소유 확인 파일과 `robots.txt`의 확인 줄 (지우면 소유 확인이 풀린다)
+- `public/`의 검색엔진 소유 확인 파일과 `robots.txt`의 확인 줄 (지우면 소유 확인이 풀린다), IndexNow 키 파일 (`docs/search-engines.md`)
 - 글을 지우거나 옮길 때는 남는 글의 front matter에 `redirect_from`으로 옛 주소를 남긴다.
 
 ## 글 작성

@@ -44,11 +44,26 @@ https://www.bing.com/webmasters 에 Microsoft 계정으로 로그인한다.
 3. https://betterjeong.github.io/robots.txt 에 그 줄이 보이면 웹마스터도구에서 **로봇 룰 테스트**로 인증한다.
 4. 인증 뒤 사이트맵과 RSS를 제출한다.
 
+## IndexNow (자동 알림)
+
+배포 작업(`.github/workflows/deploy.yml`)이 배포를 마친 뒤 새로 생기거나 바뀐 주소를
+IndexNow(`api.indexnow.org`)로 알린다. 빙·네이버처럼 IndexNow에 참여한 검색엔진끼리 받은 주소를 나눈다.
+구글과 다음은 참여하지 않는다.
+
+- 알릴 주소: 배포 전 사이트의 `sitemap.xml`과 새로 빌드한 사이트맵을 비교해 새 주소와 `lastmod`가 바뀐 주소.
+  그래서 글을 고칠 때는 `last_modified_at`을 함께 바꿔야 다시 알린다. 일반 페이지(`_pages/`)도 `last_modified_at`을 둔다
+  (없으면 빌드할 때마다 `lastmod`가 바뀌어 매번 알리게 된다).
+- 키: `public/db70902341f1f0b76b4ca313aa1e7b8d.txt` (공개 값). 파일 이름·내용과 `scripts/indexnow.py`의 `KEY`가 같아야 한다.
+  지우면 검색엔진이 알림을 받지 않는다.
+- 전체 주소를 한 번에 알리기: Actions → 사이트 배포 → Run workflow에서 `indexnow_all`을 켜고 실행한다. 처음 한 번만 쓴다.
+- 결과: 배포 실행 화면의 `indexnow` 작업. 검색엔진 쪽 오류는 경고로만 남고 배포는 성공으로 끝난다.
+- 로컬에서 보낼 내용만 보기: `python scripts/indexnow.py send --dry-run --urls '["https://betterjeong.github.io/about/"]'`
+
 ## 새 글을 올린 뒤
 
 배포가 끝나면 새 글 주소로 수집을 요청한다. 반영까지 며칠에서 몇 주 걸릴 수 있다.
 
 - 구글 서치 콘솔: URL 검사 → 색인 생성 요청
-- 네이버 서치어드바이저: 요청 → 웹 페이지 수집
-- 빙: URL 검사 또는 URL 제출
+- 네이버 서치어드바이저: 요청 → 웹 페이지 수집 (IndexNow로도 알려짐)
+- 빙: 따로 할 것 없음 (IndexNow로 알려짐)
 - 다음: 웹마스터도구의 수집 요청
