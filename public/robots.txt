@@ -2,3 +2,4 @@ User-agent: *
 Allow: /
 
 Sitemap: https://betterjeong.github.io/sitemap.xml
+#DaumWebMasterTool:e0e9331d7375b159a4a59d19fe4e0034ca854cac8383435a80337c28e7c01830:B5EkreSpcB4xXMZcGTwTDQ==
