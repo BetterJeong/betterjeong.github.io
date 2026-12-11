@@ -1,0 +1,48 @@
+---
+// 홈·카테고리 목록 오른쪽 사이드바. 넓은 화면(1081px 이상)에서만 보인다.
+// 글 화면의 본문 + 목차와 같은 틀이라 화면을 옮겨 다녀도 양 끝이 같은 자리에 있다.
+import { SITE } from '../site.config';
+import { categoryUrl, getPosts, postsByCategory, toneOf } from '../lib/posts';
+
+interface Props {
+  /** 지금 보고 있는 카테고리 (카테고리 목록 화면에서 강조) */
+  current?: string;
+}
+const { current } = Astro.props;
+const { author } = SITE;
+const groups = [...postsByCategory(await getPosts()).entries()].sort((a, b) => b[1].length - a[1].length);
+---
+
+<aside class="side" aria-label="블로그 소개와 카테고리" data-pagefind-ignore>
+  <section class="side-card side-profile">
+    <img src={author.avatar} alt="" width="72" height="72" loading="lazy" />
+    <p class="side-name"><a href="/about/" rel="author">{author.name}</a></p>
+    <p class="side-bio">{author.bio}</p>
+    <p class="side-links">
+      {author.links.map((l) => <a href={l.url} rel="me noopener" target="_blank">{l.label}</a>)}
+    </p>
+  </section>
+
+  <nav class="side-card" aria-label="카테고리">
+    <p class="side-title"><a href="/categories/">카테고리</a></p>
+    <ul class="side-cats">
+      {
+        groups.map(([cat, list]) => (
+          <li>
+            <a
+              class={`tone-${toneOf(cat)}`}
+              href={categoryUrl(cat)}
+              aria-current={cat === current ? 'page' : undefined}
+            >
+              <span class="dot" aria-hidden="true" />
+              <span class="side-cat-name">{cat}</span>
+              <span class="count">{list.length}</span>
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+  </nav>
+
+  <div class="ad-anchor" data-ad="sidebar" aria-hidden="true"></div>
+</aside>

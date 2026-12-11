@@ -2,6 +2,7 @@
 // /categories/<카테고리 소문자>/ : 카테고리 하나의 글 목록 (새로 생긴 주소)
 import Base from '../../../layouts/Base.astro';
 import PostRow from '../../../components/PostRow.astro';
+import SideBar from '../../../components/SideBar.astro';
 import { categorySegment, categoryUrl, getPosts, postsByCategory, toneOf, type Post } from '../../../lib/posts';
 
 export async function getStaticPaths() {
@@ -23,18 +24,22 @@ const { name, posts } = Astro.props;
   title={`${name} 글 목록`}
   description={`Better Jeong 블로그의 ${name} 카테고리 글 ${posts.length}개입니다.`}
   path={categoryUrl(name)}
+  wide
 >
-  <div class="wrap">
-    <section class="intro intro-small">
-      <p class="crumb"><a href="/categories/">카테고리</a></p>
-      <h1 class={`list-title tone-${toneOf(name)}`}>
-        <span class="dot big" aria-hidden="true"></span>
-        {name}
-        <span>{posts.length}개</span>
-      </h1>
-    </section>
-    <ul class="post-list">
-      {posts.map((post) => <PostRow post={post} showCategory={false} />)}
-    </ul>
+  <div class="list-layout wrap-wide">
+    <div class="list-main">
+      <section class="intro intro-small">
+        <p class="crumb"><a href="/categories/">카테고리</a></p>
+        <h1 class={`list-title tone-${toneOf(name)}`}>
+          <span class="dot big" aria-hidden="true"></span>
+          {name}
+          <span>{posts.length}개</span>
+        </h1>
+      </section>
+      <ul class="post-list">
+        {posts.map((post) => <PostRow post={post} showCategory={false} />)}
+      </ul>
+    </div>
+    <SideBar current={name} />
   </div>
 </Base>
