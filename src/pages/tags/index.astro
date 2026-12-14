@@ -1,0 +1,31 @@
+---
+// /tags/ : 모든 태그 (글이 많은 순)
+import Base from '../../layouts/Base.astro';
+import SideBar from '../../components/SideBar.astro';
+import { getPosts, postsByTag, tagUrl } from '../../lib/posts';
+
+const tags = [...postsByTag(await getPosts()).entries()].sort(
+  (a, b) => b[1].length - a[1].length || a[0].localeCompare(b[0], 'ko'),
+);
+---
+
+<Base title="태그" description={`Better Jeong 블로그의 태그 ${tags.length}개입니다.`} path="/tags/" wide>
+  <div class="list-layout wrap-wide">
+    <div class="list-main">
+      <section class="intro intro-small">
+        <h1 class="list-title">태그 <span>{tags.length}개</span></h1>
+      </section>
+      <nav class="tag-cloud" aria-label="태그">
+        {
+          tags.map(([tag, list]) => (
+            <a href={tagUrl(tag)}>
+              #{tag}
+              <span class="count">{list.length}</span>
+            </a>
+          ))
+        }
+      </nav>
+    </div>
+    <SideBar />
+  </div>
+</Base>

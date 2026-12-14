@@ -153,6 +153,25 @@ def check_post(post, report: Report, known_categories: set[str], mode: str) -> N
     elif strict:
         report.add("warning", rel, 1, "description이 없다. 검색 결과에 쓰일 1~2문장 요약(40~160자)을 권장")
 
+    tags = data.get("tags")
+    if tags is None:
+        if strict:
+            report.add("warning", rel, 1, "tags가 없다. 부제와 따로, 다른 글과 같이 쓸 넓은 주제어 2~5개를 단다 "
+                       "(지금 쓰는 태그: python scripts/new_post.py --list-tags)")
+    elif not isinstance(tags, list) or not tags or any(str(t).strip() == "" for t in tags):
+        report.add("error", rel, 1, "tags는 비어 있지 않은 목록이어야 한다 (예: tags:\n  - PyTorch\n  - 딥러닝)")
+    else:
+        names = [str(t).strip() for t in tags]
+        for name in names:
+            if "/" in name or name.startswith("."):
+                report.add("error", rel, 1, f"태그 '{name}': '/'가 들어가거나 '.'으로 시작하면 태그 주소를 만들 수 없다")
+        lowered = Counter(n.lower() for n in names)
+        for name, n in lowered.items():
+            if n > 1:
+                report.add("warning", rel, 1, f"태그 '{name}'가 두 번 들어 있다")
+        if strict and len(names) > 5:
+            report.add("warning", rel, 1, f"태그가 {len(names)}개다. 2~5개를 권장")
+
     if data.get("ai_assisted") not in (None, True, False):
         report.add("error", rel, 1, "ai_assisted는 true 또는 false여야 한다")
     if data.get("align") not in (None, "left", "center"):
@@ -192,6 +211,31 @@ def check_post(post, report: Report, known_categories: set[str], mode: str) -> N
         if strict and not re.search(r"\balt\s*=\s*\"[^\"]+\"", mm.group(0)):
             report.add("warning", rel, line_of(post.body_line, body, mm.start()), "<img>에 alt가 없다")
 
+
+
+def tag_key(tag) -> str:
+    """표기만 다른 태그를 찾을 때 쓰는 값: 소문자, 공백·가운뎃점·하이픈 제거."""
+    return re.sub(r"[\s·\-_]+", "", str(tag).strip().lower())
+
+
+def check_tag_spelling(targets, posts, report: Report) -> None:
+    """다른 글과 표기만 다른 태그(코딩테스트 / 코딩 테스트, pytorch / PyTorch)를 알려 준다."""
+    target_rels = {t.rel for t in targets}
+    spellings: dict[str, Counter] = {}
+    for p in posts:
+        if p.error or p.rel in target_rels or not isinstance(p.data.get("tags"), list):
+            continue
+        for tag in p.data["tags"]:
+            spellings.setdefault(tag_key(tag), Counter())[str(tag).strip()] += 1
+    for post in targets:
+        if post.error or not isinstance(post.data.get("tags"), list):
+            continue
+        for tag in post.data["tags"]:
+            name = str(tag).strip()
+            known = spellings.get(tag_key(name))
+            if known and name not in known:
+                usual = known.most_common(1)[0][0]
+                report.add("warning", post.rel, 1, f"태그 '{name}': 다른 글은 '{usual}'로 쓴다. 같은 표기로 맞출 것")
 
 
 def check_duplicates(targets, posts, report: Report) -> None:
@@ -294,6 +338,7 @@ def main() -> int:
     for post in targets:
         mode = "all" if args.all else ("new" if is_new[post.rel] else "changed")
         check_post(post, report, known, mode)
+    check_tag_spelling(targets, posts, report)
     if not args.all:
         check_duplicates([t for t in targets if is_new[t.rel]], posts, report)
     if args.check_links:

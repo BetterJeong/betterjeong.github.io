@@ -23,7 +23,8 @@ AI는 아래 순서를 지킨다.
 
 1. **노트 읽기** — 환경, 문제 상황(오류 원문), 시도, 해결 코드, 결과 중 비어 있는 것이 있으면 먼저 사람에게 묻는다. 경험 재료가 없으면 작성을 멈춘다.
 2. **중복 확인** — `_posts/`에서 같은 주제를 찾는다 (`grep -ril "키워드" _posts`). 겹치면 새 글 대신 기존 글 보강을 제안하고 사람의 답을 기다린다.
-3. **파일 만들기** — `python scripts/new_post.py --category "..." --title "..." --excerpt "..." --description "..." --ai-assisted`
+3. **파일 만들기** — `python scripts/new_post.py --category "..." --title "..." --excerpt "..." --tags "태그1, 태그2" --description "..." --ai-assisted`
+   - 태그는 `python scripts/new_post.py --list-tags`에 있는 것을 먼저 고른다 (`docs/style-guide.md`의 front matter 절).
 4. **본문 쓰기** — `docs/style-guide.md`를 따른다.
    - 노트에 없는 사실(버전별 동작, 수치, 기본값 등)은 공식 문서로 확인한 것만 쓰고, 확인 못 한 문장 바로 뒤에는 `<!-- VERIFY: 확인할 내용 -->`을 남긴다.
    - 코드는 노트의 코드를 쓴다. AI가 새로 쓰거나 고친 코드는 가능하면 실행해 보고, 실행 못 했으면 `<!-- VERIFY: 실행 확인 필요 -->`를 남긴다.

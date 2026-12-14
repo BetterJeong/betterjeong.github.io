@@ -1,0 +1,46 @@
+---
+// /tags/<태그 소문자>/ : 태그 하나의 글 목록.
+// 글이 TAG_INDEX_MIN개보다 적은 태그는 내용이 얇아 검색엔진에 내보내지 않는다 (noindex, 사이트맵 제외).
+import Base from '../../../layouts/Base.astro';
+import PostRow from '../../../components/PostRow.astro';
+import SideBar from '../../../components/SideBar.astro';
+import { TAG_INDEX_MIN, getPosts, postsByTag, tagSegment, tagUrl, type Post } from '../../../lib/posts';
+
+export async function getStaticPaths() {
+  const groups = postsByTag(await getPosts());
+  return [...groups.entries()].map(([name, posts]) => ({
+    params: { tag: tagSegment(name) },
+    props: { name, posts },
+  }));
+}
+
+interface Props {
+  name: string;
+  posts: Post[];
+}
+const { name, posts } = Astro.props;
+---
+
+<Base
+  title={`#${name} 글 목록`}
+  description={`Better Jeong 블로그에서 ${name} 태그가 붙은 글 ${posts.length}개입니다.`}
+  path={tagUrl(name)}
+  noindex={posts.length < TAG_INDEX_MIN}
+  wide
+>
+  <div class="list-layout wrap-wide">
+    <div class="list-main">
+      <section class="intro intro-small">
+        <p class="crumb"><a href="/tags/">태그</a></p>
+        <h1 class="list-title">
+          #{name}
+          <span>{posts.length}개</span>
+        </h1>
+      </section>
+      <ul class="post-list">
+        {posts.map((post) => <PostRow post={post} />)}
+      </ul>
+    </div>
+    <SideBar />
+  </div>
+</Base>

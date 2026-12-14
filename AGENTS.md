@@ -12,7 +12,7 @@
 - `public/` — 그대로 복사되는 파일 (robots.txt, 검색엔진 소유 확인 파일). 검색엔진 등록 상태와 방법은 `docs/search-engines.md`
 - `src/site.config.ts` — 사이트 설정 (제목, 주소, 글쓴이, 댓글, 통계, 애드센스, 카테고리 색)
 - `src/lib/posts.ts` — 글 주소 규칙, 글 목록, 설명 문구
-- `src/pages/` — 화면과 `feed.xml`·`sitemap.xml`·`ads.txt`·`llms.txt`
+- `src/pages/` — 화면과 `feed.xml`·`sitemap.xml`·`ads.txt`·`llms.txt`. 태그 페이지는 `src/pages/tags/` (`/tags/`, `/tags/<태그 소문자>/`)
 - `src/components/`, `src/layouts/`, `src/styles/global.css` — 디자인
 
 ## 바꾸면 안 되는 것 (검색 노출과 댓글 유지)
@@ -30,6 +30,7 @@
 - 초안 작성 절차: `docs/drafting-workflow.md`. 글은 두 종류다.
   - 경험 글: 사람이 준 경험 재료(`notes/` 또는 글감 노트 메모)로 쓴다. 겪지 않은 일을 지어내지 않는다.
   - 정보 정리 글: 주제만 받아도 된다. 공식 발표·주요 언론을 직접 찾아 읽고, 사실만 뽑아 직접 쓴 문장으로 정리하고, 출처를 단다. 문장·이미지를 베끼지 않는다.
+- 글마다 front matter `tags`(넓은 주제어 2~5개)를 단다. 부제(`excerpt`)와 따로 쓰고, 기존 태그(`python scripts/new_post.py --list-tags`)를 먼저 고른다. 글이 하나뿐인 태그 페이지는 noindex다.
 - 새 글 파일은 `python scripts/new_post.py`로 만든다. 대표 이미지는 `python scripts/make_card.py`로 글자만 써서 만든다(Pillow 필요). 다른 곳의 이미지는 넣지 않는다.
 - 본문은 일반 마크다운(GFM)이다. 수식은 `$...$`, `$$...$$`(빌드할 때 KaTeX로 그림). 목차는 소제목이 3개 이상이면 자동으로 붙는다.
 - front matter에 `align: center`가 있으면 본문이 가운데 정렬된다(네이버 블로그처럼, `new_post.py`로 만든 새 글의 기본값). 2026년 11월까지의 기존 글은 왼쪽 정렬 그대로 둔다.
