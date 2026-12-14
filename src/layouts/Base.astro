@@ -56,8 +56,16 @@ const goatBase = goat ? `https://${goat}.goatcounter.com` : '';
       )
     }
     {
-      adsOn && hasSlots && (
+      adsOn && (
         <style is:inline>
+          /* 광고가 채워지지 않은 칸은 빈 공간으로 남기지 않고 숨긴다 (애드센스 안내: data-ad-status="unfilled").
+             직접 넣는 광고는 감싼 자리(.ad-anchor)와 그 위아래 여백까지 같이 숨긴다. */
+          ins.adsbygoogle[data-ad-status='unfilled'] {
+            display: none !important;
+          }
+          .ad-anchor:has(> ins.adsbygoogle[data-ad-status='unfilled']) {
+            display: none;
+          }
           /* 직접 넣는 광고(광고 단위)의 크기. 애드센스 안내대로 페이지 안 <style>에 둔다.
              목록·본문: 가로 배너 (휴대폰 높이 100px, 넓은 화면 90px, 가로 최대 728px)
              사이드바: 200×200 (사이드바 폭이 220px이라 300×250은 들어가지 않는다) */
