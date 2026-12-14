@@ -638,6 +638,50 @@ main {
   color: var(--text-3);
 }
 
+/* 태그 (글 아래 #태그 · /tags/ 페이지). 홈 위쪽 카테고리 알약(.pills)과 같은 회색 알약 */
+.post-tags,
+.tag-cloud {
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 0;
+}
+.post-tags {
+  margin: 40px 0 0;
+}
+.post-tags li {
+  margin: 0;
+}
+.tag-cloud {
+  margin: 16px 0 12px;
+}
+.post-tags a,
+.tag-cloud a {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 14px;
+  padding: 5px 12px;
+  border-radius: 999px;
+  background: var(--bg-soft);
+  color: var(--text-2);
+}
+.post-tags a:hover,
+.tag-cloud a:hover {
+  color: var(--text);
+}
+.tag-cloud .count {
+  font-size: 12px;
+  color: var(--text-3);
+}
+.post-tags + .author-box {
+  margin-top: 28px;
+}
+.align-center .post-tags {
+  justify-content: center;
+}
+
 /* ───────── 글 페이지 ───────── */
 .post-layout {
   display: grid;

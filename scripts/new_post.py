@@ -2,12 +2,14 @@
 
 사용법:
   python scripts/new_post.py --category "Java" --title "[Java] 제목" --excerpt "짧은 부제" \
-      [--description "검색 결과용 1~2문장 요약"] [--date 2026-12-10] [--ai-assisted] [--align left]
+      --tags "JPA, Spring" [--description "검색 결과용 1~2문장 요약"] [--date 2026-12-10] [--ai-assisted] [--align left]
+  python scripts/new_post.py --list-tags   # 지금 쓰고 있는 태그와 글 수 (새 태그보다 이 목록에서 먼저 고른다)
 
 - 파일 이름: YYYY-MM-DD-YYMMDDNN.md (NN은 같은 날짜의 다음 번호). 이 이름이 곧 주소가 된다.
 - 폴더: 같은 카테고리의 기존 글이 있는 _posts/<폴더>/ (없으면 카테고리를 소문자·하이픈으로 바꾼 이름)
 - 주소: /<카테고리 소문자>/<YYMMDDNN>/
 - 본문 정렬: 기본은 가운데 정렬(align: center, 네이버 블로그처럼). --align left면 왼쪽 정렬
+- 태그: 쉼표로 나눠 적는다. 부제(excerpt)와 따로, 다른 글과 같이 쓸 넓은 주제어 2~5개
 만든 파일 경로를 출력한다. 이미 있는 파일은 덮어쓰지 않는다.
 """
 from __future__ import annotations
@@ -27,19 +29,38 @@ def yaml_str(value: str) -> str:
     return '"' + value.replace("\\", "\\\\").replace('"', '\\"') + '"'
 
 
+def list_tags(posts) -> int:
+    counts: Counter[str] = Counter()
+    for p in posts:
+        for tag in p.data.get("tags") or []:
+            counts[str(tag).strip()] += 1
+    for tag, n in sorted(counts.items(), key=lambda kv: (-kv[1], kv[0])):
+        print(f"{tag}\t{n}")
+    return 0
+
+
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--category", required=True)
-    ap.add_argument("--title", required=True)
-    ap.add_argument("--excerpt", required=True)
+    ap.add_argument("--list-tags", action="store_true", help="지금 쓰고 있는 태그와 글 수를 보여 주고 끝낸다")
+    ap.add_argument("--category")
+    ap.add_argument("--title")
+    ap.add_argument("--excerpt")
+    ap.add_argument("--tags", help='쉼표로 나눈 태그 (예: "PyTorch, 딥러닝")')
     ap.add_argument("--description")
     ap.add_argument("--date", help="YYYY-MM-DD (기본: 오늘, 한국 시간)")
     ap.add_argument("--ai-assisted", action="store_true", help="AI 도움을 받아 작성한 글로 표시")
     ap.add_argument("--align", choices=["center", "left"], default="center", help="본문 정렬 (기본: center)")
     args = ap.parse_args()
 
-    date = dt.date.fromisoformat(args.date) if args.date else dt.datetime.now(KST).date()
     posts = [load_post(p) for p in all_post_paths()]
+    if args.list_tags:
+        return list_tags(posts)
+    missing = [name for name in ("category", "title", "excerpt") if not getattr(args, name)]
+    if missing:
+        ap.error("다음 값이 필요하다: " + ", ".join(f"--{m}" for m in missing))
+    tags = [t.strip() for t in (args.tags or "").split(",") if t.strip()]
+
+    date = dt.date.fromisoformat(args.date) if args.date else dt.datetime.now(KST).date()
 
     dirs = Counter(p.path.parent.name for p in posts if p.category == args.category)
     if dirs:
@@ -74,6 +95,11 @@ def main() -> int:
         "",
         "categories:",
         f"  - {args.category}",
+    ]
+    if tags:
+        lines.append("tags:")
+        lines += [f"  - {yaml_str(t)}" for t in tags]
+    lines += [
         "",
         "toc: false",
         "toc_sticky: false",

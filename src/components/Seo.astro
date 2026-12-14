@@ -1,7 +1,7 @@
 ---
 // 검색엔진·AI 검색·공유 미리보기용 <head> 정보. 예전 _includes/seo.html을 옮겼다.
 import { SITE } from '../site.config';
-import { absoluteUrl, categoryOf, type Post } from '../lib/posts';
+import { absoluteUrl, categoryOf, tagsOf, type Post } from '../lib/posts';
 import { formatIso } from '../lib/dates';
 
 export interface SeoProps {
@@ -26,6 +26,7 @@ if (pageNumber && pageNumber > 1) fullTitle += ` - 페이지 ${pageNumber}`;
 
 const ogImage = absoluteUrl(image ?? post?.data.header?.og_image ?? post?.data.header?.teaser ?? SITE.ogImage);
 const aboutUrl = absoluteUrl('/about/');
+const tags = post ? tagsOf(post) : [];
 const homeUrl = absoluteUrl('/');
 
 const graph: Record<string, unknown>[] = [
@@ -59,6 +60,7 @@ if (post) {
     datePublished: formatIso(post.data.date),
     dateModified: formatIso(post.data.last_modified_at ?? post.data.date),
     articleSection: categoryOf(post),
+    ...(tags.length ? { keywords: tags.join(', ') } : {}),
     image: ogImage,
     author: { '@type': 'Person', name: SITE.author.name, url: aboutUrl },
     publisher: { '@type': 'Person', name: SITE.author.name, url: aboutUrl },
@@ -89,6 +91,7 @@ const jsonLd = JSON.stringify({ '@context': 'https://schema.org', '@graph': grap
       <meta property="article:published_time" content={formatIso(post.data.date)} />
       <meta property="article:modified_time" content={formatIso(post.data.last_modified_at ?? post.data.date)} />
       <meta property="article:section" content={categoryOf(post)} />
+      {tags.map((tag) => <meta property="article:tag" content={tag} />)}
     </>
   )
 }

@@ -18,6 +18,8 @@ const posts = defineCollection({
     excerpt: z.string().optional(),
     description: z.string().optional(),
     categories: z.array(z.string()).min(1),
+    // 태그 (글 아래 #태그, /tags/<태그 소문자>/). 부제(excerpt)와 따로 둔다
+    tags: z.array(z.coerce.string()).optional(),
     date: kstDate,
     last_modified_at: kstDate.optional(),
     redirect_from: z.array(z.string()).optional(),

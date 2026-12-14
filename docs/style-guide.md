@@ -7,11 +7,14 @@
 ```yaml
 ---
 title: "[Java] JPA N+1 문제를 fetch join으로 해결하기"   # 공부·문제 풀이 글: "[분류] 주제 (언어)", 정보 정리 글: 대괄호 없이 핵심어부터
-excerpt: "N+1 쿼리 원인, fetch join, @EntityGraph 비교"   # 목록에 보이는 짧은 부제 (키워드 나열)
+excerpt: "N+1 쿼리 원인, fetch join, @EntityGraph 비교"   # 목록에 보이는 짧은 부제 (이 글이 다루는 세부 내용)
 description: "Spring Data JPA에서 연관 엔티티를 조회할 때 생긴 N+1 쿼리를 로그로 확인하고 fetch join으로 줄인 과정을 정리했다."  # 검색 결과용 1~2문장 (40~160자)
 
 categories:
   - Java          # 기존 카테고리 중 하나. 새로 만들면 주소가 /<소문자>/... 가 되므로 공백·특수문자 없는 영어 1~2단어(예: Trend, Goods)
+tags:             # 글 아래 #태그와 /tags/<태그>/ 목록 페이지. 여러 글을 묶는 넓은 주제어 2~5개
+  - JPA
+  - Spring
 
 toc: false          # 형식 검사용으로 남겨 둔 값. 목차는 소제목이 3개 이상이면 자동으로 붙는다
 toc_sticky: false
@@ -24,6 +27,12 @@ align: center                  # 본문 가운데 정렬 (네이버 블로그처
 ```
 
 - 파일은 `python scripts/new_post.py`로 만든다. 파일 이름(`YYYY-MM-DD-YYMMDDNN.md`)이 곧 주소다.
+- 부제와 태그는 따로 쓴다.
+  - excerpt(부제)는 이 글만의 세부 내용이다. 목록에서 제목 아래에 보인다.
+  - tags는 여러 글을 묶는 넓은 주제어다(예: PyTorch, 자연어 처리, 코딩테스트, CPU 스케줄링, 엘니뇨, NASA). 글 아래 `#태그`로 보이고, 누르면 같은 태그의 글이 모인 페이지(`/tags/<태그 소문자>/`)로 간다.
+  - 태그는 `python scripts/new_post.py --list-tags`로 지금 쓰는 태그를 보고 맞는 것을 먼저 고른다. 새 태그는 앞으로 다른 글에도 붙을 만한 말로 만든다. 표기는 기존 태그와 같게(`코딩테스트`를 `코딩 테스트`로 쓰지 않기).
+  - 카테고리 이름을 한국어로 옮긴 태그(Baekjoon → 백준, Operating System → 운영체제)는 카테고리 페이지와 겹치므로 달지 않는다. 기술·언어 이름(Java, Python, React)은 달아도 된다.
+  - 글이 하나뿐인 태그 페이지는 검색엔진에 내보내지 않는다(noindex, 사이트맵 제외). 같은 태그 글이 2개가 되면 자동으로 나간다.
 - 기존 카테고리: AI, Algorithm, Baekjoon, Blog, C#, Computer Architecture, Design Pattern, Diary, Education, iOS, Java, NLP, Operating System, Programmers, Python, React
 
 ## 문체 (2026년 12월부터: 글쓴이 네이버 블로그 말투)

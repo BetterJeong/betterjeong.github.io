@@ -28,7 +28,7 @@
 | `status` | 둘 다 | `ready` 대기 중 / `question` 확인 필요 / `pr` PR 생성됨 / `done` 완료 / `draft` 보관 |
 | `questions`, `aiNote` | AI | 확인 필요일 때 질문, 처리 메모 |
 | `prUrl`, `aiCat` | AI | 초안 PR 주소, AI가 정한 카테고리 |
-| `naverTitle`, `naverBody`, `naverTags` | AI | 네이버용 제목·본문(일반 텍스트)·해시태그 |
+| `naverTitle`, `naverBody`, `naverTags` | AI | 네이버용 제목·본문(일반 텍스트)·해시태그. 블로그 글의 태그(front matter `tags`)와는 따로이고, 블로그 태그는 글감 노트에 저장하지 않는다(초안 PR의 글 파일에 들어감) |
 | `cardUrl` | AI | 요약 카드 이미지 주소(PR 커밋의 raw.githubusercontent.com 주소) |
 
 ## Claude로 다시 만들기

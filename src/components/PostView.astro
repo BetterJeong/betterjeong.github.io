@@ -13,6 +13,8 @@ import {
   hasMath,
   postDescription,
   postUrl,
+  tagUrl,
+  tagsOf,
   toneOf,
   type Post,
 } from '../lib/posts';
@@ -32,6 +34,7 @@ const tocItems = headings.filter((h) => h.depth === top || h.depth === top + 1).
 const showToc = tocItems.length >= 3;
 const modified = post.data.last_modified_at;
 const centered = post.data.align === 'center';
+const tags = tagsOf(post);
 ---
 
 <Base
@@ -68,6 +71,18 @@ const centered = post.data.align === 'center';
       <div class="prose" data-pagefind-body>
         <Content />
       </div>
+
+      {
+        tags.length > 0 && (
+          <ul class="post-tags" aria-label="태그">
+            {tags.map((tag) => (
+              <li>
+                <a href={tagUrl(tag)}>#{tag}</a>
+              </li>
+            ))}
+          </ul>
+        )
+      }
 
       <AuthorBox />
 

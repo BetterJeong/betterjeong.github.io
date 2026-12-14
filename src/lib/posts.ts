@@ -64,6 +64,41 @@ export function postsByCategory(posts: Post[]): Map<string, Post[]> {
 
 export const listedInSitemap = (post: Post): boolean => post.data.sitemap !== false && !post.data.noindex;
 
+/* ───────── 태그 ─────────
+ * 태그 주소 = /tags/<태그 소문자>/ (예: /tags/pytorch/, /tags/%EB%94%A5%EB%9F%AC%EB%8B%9D/)
+ * 대소문자만 다른 태그는 하나로 본다. 이름은 가장 많이 쓴 표기로 보여 준다.
+ */
+
+export const tagsOf = (post: Post): string[] => (post.data.tags ?? []).map((t) => t.trim()).filter(Boolean);
+
+/** 주소 한 칸으로 쓰는 태그 이름 (디코딩된 형태) */
+export const tagSegment = (tag: string): string => tag.toLowerCase();
+
+export const tagUrl = (tag: string): string => `/tags/${encodeURIComponent(tagSegment(tag))}/`;
+
+/** 글이 이 개수보다 적은 태그 페이지는 검색엔진에 내보내지 않는다 (noindex, 사이트맵 제외) */
+export const TAG_INDEX_MIN = 2;
+
+/** 태그별 글 목록. 글 순서는 getPosts()와 같은 최신순 */
+export function postsByTag(posts: Post[]): Map<string, Post[]> {
+  const groups = new Map<string, { names: Map<string, number>; posts: Post[] }>();
+  for (const post of posts) {
+    for (const tag of new Set(tagsOf(post))) {
+      const seg = tagSegment(tag);
+      if (!groups.has(seg)) groups.set(seg, { names: new Map(), posts: [] });
+      const g = groups.get(seg)!;
+      g.names.set(tag, (g.names.get(tag) ?? 0) + 1);
+      if (!g.posts.includes(post)) g.posts.push(post);
+    }
+  }
+  const map = new Map<string, Post[]>();
+  for (const g of groups.values()) {
+    const name = [...g.names.entries()].sort((a, b) => b[1] - a[1])[0][0];
+    map.set(name, g.posts);
+  }
+  return map;
+}
+
 /* ───────── 본문 텍스트 ───────── */
 
 const ENTITIES: Record<string, string> = { amp: '&', lt: '<', gt: '>', quot: '"', apos: "'", nbsp: ' ', '#39': "'" };

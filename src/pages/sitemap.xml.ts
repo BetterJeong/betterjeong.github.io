@@ -1,8 +1,19 @@
 // 사이트맵 (/sitemap.xml). 구글·네이버에 제출된 주소라 경로를 바꾸지 않는다.
-// 글: lastmod = last_modified_at(없으면 작성일). 일반 페이지: 홈·소개·개인정보처리방침·카테고리.
+// 글: lastmod = last_modified_at(없으면 작성일). 일반 페이지: 홈·소개·개인정보처리방침·카테고리·태그.
+// 태그는 글이 TAG_INDEX_MIN개 이상인 것만 넣는다 (나머지는 noindex).
 import type { APIRoute } from 'astro';
 import { getCollection } from 'astro:content';
-import { absoluteUrl, categoryUrl, getPosts, listedInSitemap, postUrl, postsByCategory } from '../lib/posts';
+import {
+  TAG_INDEX_MIN,
+  absoluteUrl,
+  categoryUrl,
+  getPosts,
+  listedInSitemap,
+  postUrl,
+  postsByCategory,
+  postsByTag,
+  tagUrl,
+} from '../lib/posts';
 import { formatIso } from '../lib/dates';
 
 const entry = (loc: string, lastmod: Date, priority: string) => `
@@ -29,6 +40,10 @@ export const GET: APIRoute = async () => {
   urls.push(entry('/categories/', newest, '0.6'));
   for (const [name, list] of postsByCategory(posts)) {
     urls.push(entry(categoryUrl(name), list[0].data.date, '0.4'));
+  }
+  urls.push(entry('/tags/', newest, '0.4'));
+  for (const [name, list] of postsByTag(posts)) {
+    if (list.length >= TAG_INDEX_MIN) urls.push(entry(tagUrl(name), list[0].data.date, '0.3'));
   }
 
   const xml = `<?xml version="1.0" encoding="UTF-8"?>
