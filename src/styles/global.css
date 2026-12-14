@@ -551,6 +551,38 @@ main {
   font-size: 12px;
   opacity: 0.7;
 }
+/* 넓은 화면에서는 스크롤해도 사이드바(소개·카테고리·광고)가 따라온다 (글 화면의 목차와 같은 방식).
+ * 화면보다 길면 카테고리 목록만 안에서 스크롤된다. 키가 낮은 창에서는 광고가 화면 밖에 걸리지 않게 따라오지 않는다.
+ * 애드센스 고정 광고 규칙: 데스크톱에서만, 가로 300px 이하(사이드바 광고 200×200), 한 화면에 하나, 콘텐츠와 겹치지 않기 */
+@media (min-width: 1081px) and (min-height: 640px) {
+  .side {
+    position: sticky;
+    top: 0;
+    align-self: start;
+    max-height: 100vh;
+    padding-bottom: 24px;
+  }
+  .side > * {
+    flex: none;
+  }
+  .side > nav.side-card {
+    flex: 0 1 auto;
+    min-height: 120px;
+    display: flex;
+    flex-direction: column;
+  }
+  .side-cats {
+    min-height: 0;
+    overflow-y: auto;
+    scrollbar-width: thin;
+    /* 항목의 좌우 -8px 배경이 스크롤 상자에 잘리지 않게 */
+    margin: 0 -8px;
+    padding: 0 8px;
+  }
+  .side > .ad-anchor.filled {
+    margin: 0;
+  }
+}
 @media (max-width: 1080px) {
   .list-layout {
     grid-template-columns: minmax(0, 740px);
