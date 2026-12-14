@@ -56,6 +56,33 @@ const goatBase = goat ? `https://${goat}.goatcounter.com` : '';
       )
     }
     {
+      adsOn && hasSlots && (
+        <style is:inline>
+          /* 직접 넣는 광고(광고 단위)의 크기. 애드센스 안내대로 페이지 안 <style>에 둔다.
+             목록·본문: 가로 배너 (휴대폰 높이 100px, 넓은 화면 90px, 가로 최대 728px)
+             사이드바: 200×200 (사이드바 폭이 220px이라 300×250은 들어가지 않는다) */
+          .ad_list,
+          .ad_article {
+            width: 100%;
+            max-width: 728px;
+            height: 100px;
+            margin: 0 auto;
+          }
+          @media (min-width: 800px) {
+            .ad_list,
+            .ad_article {
+              height: 90px;
+            }
+          }
+          .ad_sidebar {
+            width: 200px;
+            height: 200px;
+            margin: 0 auto;
+          }
+        </style>
+      )
+    }
+    {
       isProd && gtag && (
         <script is:inline define:vars={{ gaId: gtag, host }}>
           // 방문 통계는 실제 사이트 주소에서만 (로컬 미리보기는 집계하지 않는다)
@@ -103,16 +130,19 @@ const goatBase = goat ? `https://${goat}.goatcounter.com` : '';
       adsOn && hasSlots && (
         <script is:inline define:vars={{ client, slots }}>
           // 광고 단위 ID가 있는 자리(.ad-anchor[data-ad=list|article|sidebar])에만 광고를 넣는다.
+          // 크기는 위 <style>의 ad_list·ad_article·ad_sidebar가 정한다. 그래서 data-ad-format(auto)과
+          // data-full-width-responsive는 넣지 않는다 (넣으면 광고가 화면 폭에 맞춰 크게 늘어난다).
           document.querySelectorAll('.ad-anchor[data-ad]').forEach(function (el) {
-            var slot = slots[el.getAttribute('data-ad')];
+            var name = el.getAttribute('data-ad');
+            var slot = slots[name];
             if (!slot) return;
+            // 좁은 화면에서 숨긴 사이드바처럼 보이지 않는 자리는 광고를 요청하지 않는다
+            if (!el.parentElement || !el.parentElement.getClientRects().length) return;
             var ins = document.createElement('ins');
-            ins.className = 'adsbygoogle';
+            ins.className = 'adsbygoogle ad_' + name;
             ins.style.display = 'block';
             ins.setAttribute('data-ad-client', client);
             ins.setAttribute('data-ad-slot', slot);
-            ins.setAttribute('data-ad-format', 'auto');
-            ins.setAttribute('data-full-width-responsive', 'true');
             el.appendChild(ins);
             el.classList.add('filled');
             (window.adsbygoogle = window.adsbygoogle || []).push({});
