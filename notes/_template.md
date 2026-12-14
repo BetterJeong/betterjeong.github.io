@@ -10,6 +10,7 @@ notes/ 폴더는 git에 올라가지 않는다(이 템플릿만 예외). 로그 
 # 카테고리 / 제목 후보
 - 카테고리: (기존: AI, Algorithm, Baekjoon, Blog, C#, Computer Architecture, Design Pattern, Diary, Education, iOS, Java, NLP, Operating System, Programmers, Python, React)
 - 제목 후보:
+- 태그 후보: (여러 글을 묶는 넓은 주제어 2~5개. 지금 쓰는 태그: python scripts/new_post.py --list-tags)
 
 # 환경
 - OS:

@@ -26,7 +26,7 @@ assets/images/                        글 이미지, 요약 카드, 파비콘
 public/                               그대로 복사되는 파일 (robots.txt, 검색엔진 확인 파일)
 src/site.config.ts                    사이트 설정 (제목, 글쓴이, 댓글, 통계, 광고, 카테고리 색)
 src/lib/                              글 주소 규칙, 글 목록, 마크다운 처리
-src/pages/                            화면과 feed.xml, sitemap.xml, ads.txt, llms.txt
+src/pages/                            화면(태그 페이지 /tags/ 포함)과 feed.xml, sitemap.xml, ads.txt, llms.txt
 src/components/, src/layouts/, src/styles/   디자인
 scripts/                              새 글 만들기, 글 검사, 요약 카드 만들기
 docs/                                 글쓰기 규칙과 자동 초안 설정
@@ -49,12 +49,15 @@ npm run preview   # 빌드 결과 보기 (검색은 여기서만 동작)
 
 ```bash
 # 새 글 파일 만들기 (파일 이름·폴더·front matter를 규칙에 맞춰 만든다)
-python scripts/new_post.py --category "Java" --title "제목" --excerpt "짧은 부제"
+python scripts/new_post.py --category "Java" --title "제목" --excerpt "짧은 부제" --tags "JPA, Spring"
+
+# 지금 쓰는 태그와 글 수 보기 (새 태그보다 이 목록에서 먼저 고른다)
+python scripts/new_post.py --list-tags
 
 # 요약 카드(대표 이미지) 만들기 (Pillow 필요)
 python scripts/make_card.py _posts/<폴더>/<파일>.md --point "핵심 정보" --embed
 
-# 바뀐 글 검사 (형식, 주소 규칙, 비밀 값, 확인 표시)
+# 바뀐 글 검사 (형식, 주소 규칙, 태그, 비밀 값, 확인 표시)
 python scripts/check_posts.py
 ```
 
