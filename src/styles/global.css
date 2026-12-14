@@ -1010,9 +1010,15 @@ html[data-dev] .ad-anchor:empty {
 html[data-dev] .ad-anchor:empty::before {
   content: '광고 자리 (개발 미리보기에서만 보임)';
 }
+/* 실제 광고 크기(Base.astro의 ad_list·ad_article·ad_sidebar)와 같은 높이로 보여 준다 */
+@media (max-width: 799px) {
+  html[data-dev] .ad-anchor:empty {
+    min-height: 100px;
+  }
+}
 html[data-dev] .post-aside .ad-anchor:empty,
 html[data-dev] .side .ad-anchor:empty {
-  min-height: 250px;
+  min-height: 200px;
   margin: 0;
 }
 

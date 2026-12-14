@@ -42,13 +42,16 @@ export const SITE = {
 
   // Google AdSense. client를 비우면 광고 관련 코드가 전혀 나오지 않는다.
   // slots는 승인 뒤 만든 광고 단위 ID. 비워 두면 그 자리에는 아무것도 나오지 않고 자동 광고만 동작한다.
+  // 광고 단위 ID = 애드센스 > 광고 > 광고 단위 기준 > 디스플레이 광고(반응형)로 만든 코드의 data-ad-slot 숫자.
+  // 이 자리 광고의 크기는 src/layouts/Base.astro의 <style>(ad_list·ad_article·ad_sidebar)이 정한다.
+  // 이 자리에만 광고를 띄우려면 애드센스 > 광고 > 사이트 수정에서 자동 광고를 끈다(광고 단위는 그래도 나온다).
   // 특정 글에서 광고를 끄려면 front matter에 ads: false
   adsense: {
     client: 'ca-pub-8697540025602768',
     slots: {
-      list: '', // 홈 목록 중간
-      article: '', // 글 본문 중간
-      sidebar: '', // 글 오른쪽 목차 아래, 홈·카테고리 목록 사이드바 아래
+      list: '2113912340', // 홈 목록 중간
+      article: '7501970397', // 글 본문 중간 (두 번째 소제목 앞)
+      sidebar: '3562725386', // 글 오른쪽 목차 아래, 홈·카테고리 목록 사이드바 아래
     },
   },
 
