@@ -1,5 +1,6 @@
 ---
-// 홈·카테고리·소개·개인정보처리방침 화면 오른쪽 사이드바. 넓은 화면(1081px 이상)에서만 보인다.
+// 홈·카테고리·소개·개인정보처리방침 화면 오른쪽 사이드바. 넓은 화면(1081px 이상)에서만 보이고,
+// 스크롤해도 따라온다(창 높이 640px 이상일 때, global.css의 .side).
 // 글 화면의 본문 + 목차와 같은 틀이라 화면을 옮겨 다녀도 양 끝이 같은 자리에 있다.
 import { SITE } from '../site.config';
 import { categoryUrl, getPosts, postsByCategory, toneOf } from '../lib/posts';
