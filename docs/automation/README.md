@@ -8,7 +8,7 @@
 | 부분 | 내용 | 파일 |
 |---|---|---|
 | 글감 노트 | Claude 아티팩트(HTML 한 장). 주제·카테고리·메모 입력, 상태 확인, 네이버 원고 복사 | `idea-notes.html` |
-| 자동 초안 | Claude 데스크톱 앱 예약 작업. 매일 08:00, 대기 중인 주제를 최대 3개 처리 | `draft-task-prompt.md` |
+| 자동 초안 | Claude 데스크톱 앱 예약 작업. 매일 08:00, 대기 중인 주제를 최대 3개 처리. 글 날짜는 내일부터 7일 중 빈 날짜를 채움(하루 1편, 다 차면 2편까지) | `draft-task-prompt.md` |
 | 주간 글감 추천 | Claude 데스크톱 앱 예약 작업. 매주 월요일 07:00, AI 소식 1개·개발 공부 1개를 골라 글감 노트에 넣음(대기 중 글감이 6개 이상이면 쉼) | `weekly-ideas-prompt.md` |
 | 저장소 규칙 | 문체·구성·검사 규칙, 글 파일 생성·검사 스크립트, PR 검증 CI | `AGENTS.md`, `docs/style-guide.md`, `docs/drafting-workflow.md`, `scripts/`, `.github/workflows/verify.yml` |
 | 요약 카드 | 글마다 글자만으로 만든 1200x630 대표 이미지(검색·공유 미리보기, 네이버 대표 사진) | `scripts/make_card.py` (Pillow, 한글 글꼴 필요) |

@@ -73,20 +73,27 @@ Claude 데스크톱 앱 예약 작업 "블로그 글감 → 초안 PR"에 넣는
 ## 순서
 1. **대상 찾기**: `db_query`로 컬렉션 `ideas`, where `status == "ready"`, orderBy `updatedAt` 오름차순, limit 6. 없으면 "처리할 글감 없음"이라고 짧게 보고하고 끝낸다. 순서대로 처리하되 PR을 3개 만들면 멈춘다(질문으로 돌린 글감은 3개에 세지 않는다).
 2. **준비** (Bash 권장):
-   - 오늘 날짜를 한국 시간으로 확인한다(`TZ=Asia/Seoul date +%F`). 최신성 판단에 쓴다.
+   - 오늘 날짜를 한국 시간으로 확인한다(`TZ=Asia/Seoul date +%F`). 최신성 판단과 발행일 정하기에 쓴다.
    - 웹 검색 도구 확인: `WebSearch`가 보이지 않으면 ToolSearch로 `select:WebSearch,WebFetch`를 불러온다. 페이지 본문은 WebFetch가 있으면 그것으로, 없으면 Agent 도구의 `web-fetch` 에이전트로 읽는다(자바스크립트로 그려지는 공식 페이지는 앱 내장 브라우저로 읽어도 된다). 웹 검색을 전혀 쓸 수 없으면 대상 글감 모두에 update로 `aiNote: "웹 검색 도구를 쓸 수 없어 이번에는 처리하지 못했습니다."`만 남기고 끝낸다(status는 ready 유지).
    - `cd "<저장소 폴더>"` 후 `git fetch origin`
    - 개인 계정 확인: `GH_TOKEN="$(gh auth token --user BetterJeong)" gh api user --jq .login`의 결과가 `BetterJeong`이어야 한다. 아니면 대상 글감 모두에 `aiNote: "GitHub 개인 계정(BetterJeong) 로그인이 필요합니다. 터미널에서 gh auth login으로 BetterJeong 계정을 추가해 주세요."`를 남기고 끝낸다(status는 ready 유지).
    - 원래 폴더의 `AGENTS.md`, `docs/style-guide.md`, `docs/drafting-workflow.md`를 읽는다(front matter, 구성, 검사 규칙). 문체는 위 "문체" 항목을 따른다.
    - 쓰인 글 번호와 카테고리를 모은다: master의 `_posts` 파일 이름 끝 YYMMDDNN과 각 글의 categories + `GH_TOKEN="$(gh auth token --user BetterJeong)" gh pr list --repo BetterJeong/betterjeong.github.io --state open --json headRefName,files,title`에 나오는 `_posts/` 파일의 번호(열린 PR의 새 카테고리는 `git show origin/<headRefName>:<파일>`로 확인).
+   - 날짜별 글 수를 센다: 위에서 모은 master와 열린 PR의 `_posts/` 파일 이름 앞 `YYYY-MM-DD`별로 글이 몇 개인지 적어 둔다. 발행일을 정할 때 쓴다.
 3. **글감마다**:
+   0. **발행일 정하기**: 글이 하루에 하나씩 올라가도록 아직 글이 없는 날짜를 채운다. 글 파일의 날짜(파일 이름, 주소 번호, front matter `date`)는 PR을 만드는 날이 아니라 이 발행일이다.
+      - 내일부터 7일(오늘+1일 ~ 오늘+7일) 가운데 글이 하나도 없는 가장 이른 날짜를 고른다.
+      - 7일 모두 글이 있으면, 그 7일 가운데 글이 1개뿐인 가장 이른 날짜를 고른다(하루 2개까지).
+      - 7일 모두 2개 이상이면 이 글감과 남은 글감은 초안을 만들지 않는다. status는 ready로 둔 채 update로 `aiNote: "앞으로 7일 발행 일정이 차서 이번에는 만들지 않았습니다."`만 남기고 4단계로 간다.
+      - 오늘과 지난 날짜는 쓰지 않는다. 이번 실행에서 앞 글감에 준 날짜도 글 수에 더한다.
+      - 글은 발행일에 읽힌다. 본문에서 "오늘", "내일", "이번 주"로 날짜를 가리키지 말고 날짜를 직접 쓴다.
    a. **주제 판단**: `title`과 `memo`(예전 필드 포함)를 읽는다. 주제가 무엇을 가리키는지 모호하면(같은 이름의 다른 대상, 기간 불명 등) 초안 없이 update: `status: "question"`, `questions`에 번호 붙인 구체적 질문 1~3개, `aiNote: ""`. 금지 주제(절대 규칙)도 이유를 적어 question으로. 나라가 적혀 있지 않으면 한국 독자 기준(국내 소식 우선)으로 판단한다.
    b. **글 종류 정하기**: memo에 사용자가 직접 겪은 내용(오류, 코드, 측정값)이 충분하면 **경험 글**, 아니면 **정보 정리 글**.
    c. **자료 조사** (정보 정리 글은 필수, 경험 글은 사실 확인용): 한국어·영어로 여러 번 검색한다. 공식 발표(회사 블로그·보도자료·공식 쇼핑몰·공식 SNS·공식 문서)를 1순위로, 주요 언론을 2순위로 삼고, 개인 블로그·커뮤니티 글은 출처로 쓰지 않는다. 최소 2곳 이상 실제로 열어 읽고, 핵심 사실(날짜, 가격, 수치)은 가능하면 두 곳에서 맞춰 본다. 한 곳에만 있는 사실은 "~대요"처럼 전해 들은 말로 쓰고 그 출처를 `## 참고`에 꼭 넣는다. 미덥지 않으면 문장 바로 뒤에 `<!-- VERIFY: 확인할 내용 -->`을 단다. 오늘 기준 최신 정보인지 날짜를 확인한다. 믿을 만한 자료를 찾지 못하면 초안 없이 question으로 돌리고 무엇을 찾지 못했는지 적는다.
    d. **중복 확인**: 원래 폴더의 `_posts`와 열린 PR 제목에서 같은 사건·같은 대상을 다룬 글을 찾는다. 같은 사건을 이미 다뤘으면 question으로 "기존 글 <제목>(<주소>)과 겹칩니다. 새 글로 쓸지 알려 주세요."를 남긴다. 같은 대상의 새 소식(예: 다음 시즌 굿즈)은 중복이 아니며, 관련 기존 글로 내부 링크를 건다.
    e. **카테고리**: `cat`이 있으면 그대로 쓴다(새 이름이어도). 비었으면 기존 카테고리 중 맞는 것을 고른다. 맞는 것이 없으면 새로 만들어도 된다. 새 카테고리는 영어, 첫 글자 대문자, 1~2단어, 공백·특수문자 없이(예: `Trend`, `Goods`, `Tech`), 앞으로 비슷한 글이 계속 들어갈 넓은 이름으로 정한다. 주제마다 새로 만들지 말고, 2단계에서 모은 카테고리(열린 PR의 새 카테고리 포함)에 맞는 것이 있으면 그것을 쓴다. 카테고리는 글 주소(`/<소문자>/<번호>/`)가 되어 나중에 바꾸기 어렵다는 점을 기억한다.
    f. **작업 폴더**: 짧은 영문 설명을 정하고(예: chiikawa-winter-goods), `git worktree add -b post/<YYMMDD>-<영문설명> "<초안 작업 폴더>/<YYMMDD>-<영문설명>" origin/master`. 같은 이름의 브랜치가 있으면 뒤에 -2를 붙인다. 이후 작업은 이 worktree 안에서 한다.
-   g. **파일 만들기**: worktree에서 `python scripts/new_post.py --category "<카테고리>" --title "<제목>" --excerpt "<짧은 부제>" --tags "<태그1>, <태그2>" --description "<설명>" --ai-assisted` (날짜는 오늘, 한국 시간). 만들어진 파일의 YYMMDDNN이 2단계에서 모은 번호나 이번 실행에서 쓴 번호와 겹치면 NN을 올려 파일 이름을 바꾼다(날짜 부분은 그대로).
+   g. **파일 만들기**: worktree에서 `python scripts/new_post.py --category "<카테고리>" --title "<제목>" --excerpt "<짧은 부제>" --tags "<태그1>, <태그2>" --description "<설명>" --ai-assisted --date <발행일>` (발행일은 3-0에서 정한 `YYYY-MM-DD`). 만들어진 파일의 YYMMDDNN이 2단계에서 모은 번호나 이번 실행에서 쓴 번호와 겹치면 NN을 올려 파일 이름을 바꾼다(날짜 부분은 그대로).
       - 제목: `[카테고리]` 같은 대괄호 머리말 없이, 사람들이 실제로 검색할 핵심어(고유명사, 제품·모델 이름, 시기)로 시작한다(예: "맥도날드 치이카와 해피밀 2차 12월 17일 출시와 라인업"). 경험 글도 공부·문제 풀이 시리즈가 아니면 머리말을 붙이지 않는다. 시기가 중요한 소식이면 연도나 월을 넣는다. 40자 안팎. 낚시성 표현은 쓰지 않는다.
       - description: 검색 결과에 나올 요약 80~150자, 해요체(느낌표·"입니당"은 빼고 담백하게). 핵심어와 이 글에서 알 수 있는 것을 한두 문장으로.
       - excerpt: 핵심어 나열형 짧은 부제. 이 글만의 세부 내용(예: "2차 출시일, 2차 라인업, 가격, 판매 시간").
@@ -100,10 +107,10 @@ Claude 데스크톱 앱 예약 작업 "블로그 글감 → 초안 PR"에 넣는
       - `--point`는 핵심 요약에서 가장 중요한 사실 2~3개를 `항목 : 값` 꼴로 22자 안팎으로 줄인다(날짜, 가격, 수량 등). VERIFY가 붙은 내용은 넣지 않는다.
       - 만든 PNG를 Read 도구로 열어 글자가 잘리거나 겹치지 않았는지 보고, 문제가 있으면 `--point`를 줄여 다시 실행한다(header와 본문 이미지는 다시 넣지 않으므로 그대로 재실행해도 된다).
       - 스크립트가 없거나 Pillow·한글 글꼴이 없어 실패하면 카드 없이 진행하고, 만들다 생긴 파일·변경은 되돌린 뒤 aiNote에 "요약 카드 못 만듦: <이유>"를 덧붙인다.
-   j. **검사**: worktree에서 `PYTHONIOENCODING=utf-8 python scripts/check_posts.py --base origin/master` (PowerShell이면 `$env:PYTHONIOENCODING="utf-8"` 먼저). VERIFY 표시와 새 카테고리 경고 외의 오류·경고는 고친다.
-   k. **커밋·PR**: 새 글 파일과 요약 카드 이미지(`assets/images/<YYMMDDNN>/card.png`)만 커밋한다. 커밋 메시지: `글 초안: <제목>` + 빈 줄 + `Co-Authored-By: Claude <noreply@anthropic.com>`. `git push -u origin <브랜치>`. PR은 `GH_TOKEN="$(gh auth token --user BetterJeong)" gh pr create --repo BetterJeong/betterjeong.github.io --draft --base master --head <브랜치> --title "글 초안: <제목>" --body-file <파일>`. PR 본문(한국어): 주제와 글 종류, 카테고리(새로 만든 경우 "새 카테고리"라고 표시하고 주소 예시), 참고한 출처 목록, 남은 VERIFY 목록, 사람이 확인할 점(날짜·가격 등 바뀌기 쉬운 사실, 표현), 요약 카드를 넣었는지, "네이버용 원고는 글감 노트에 있음" 한 줄, 마지막 줄 `🤖 Generated with [Claude Code](https://claude.com/claude-code)`.
+   j. **검사**: worktree에서 `PYTHONIOENCODING=utf-8 python scripts/check_posts.py --base origin/master` (PowerShell이면 `$env:PYTHONIOENCODING="utf-8"` 먼저). VERIFY 표시, 새 카테고리 경고, 'date가 미래다' 경고 외의 오류·경고는 고친다.
+   k. **커밋·PR**: 새 글 파일과 요약 카드 이미지(`assets/images/<YYMMDDNN>/card.png`)만 커밋한다. 커밋 메시지: `글 초안: <제목>` + 빈 줄 + `Co-Authored-By: Claude <noreply@anthropic.com>`. `git push -u origin <브랜치>`. PR은 `GH_TOKEN="$(gh auth token --user BetterJeong)" gh pr create --repo BetterJeong/betterjeong.github.io --draft --base master --head <브랜치> --title "글 초안: <제목>" --body-file <파일>`. PR 본문(한국어): 첫 줄에 `발행일: <발행일> (이 날짜에 병합)`, 주제와 글 종류, 카테고리(새로 만든 경우 "새 카테고리"라고 표시하고 주소 예시), 참고한 출처 목록, 남은 VERIFY 목록, 사람이 확인할 점(날짜·가격 등 바뀌기 쉬운 사실, 표현), 요약 카드를 넣었는지, "네이버용 원고는 글감 노트에 있음" 한 줄, 마지막 줄 `🤖 Generated with [Claude Code](https://claude.com/claude-code)`.
    l. **네이버용 원고 쓰기**: 위 "네이버용 원고" 규칙대로 `naverTitle`, `naverBody`, `naverTags`를 만든다(저장소에는 넣지 않는다).
    m. **글감 갱신**: update: `status: "pr"`, `prUrl: "<PR 주소>"`, `aiCat: "<카테고리>"`, `naverTitle`, `naverBody`, `naverTags`, `questions: ""`, `aiNote: "<카테고리>, 출처 N곳, VERIFY N개. <확인할 점 한 줄>"`. 요약 카드를 만들었으면 `cardUrl: "https://raw.githubusercontent.com/BetterJeong/betterjeong.github.io/<커밋 SHA>/assets/images/<YYMMDDNN>/card.png"`도 넣는다(SHA는 푸시한 커밋의 `git rev-parse HEAD`). naverBody가 커서 거절되면 원고를 줄여 다시 쓴다.
    n. **정리**: 원래 폴더에서 `git worktree remove "<초안 작업 폴더>/<폴더>"` (브랜치는 남긴다).
    o. 이 글감 처리 중 오류로 끝내지 못하면: 만들던 worktree를 지우고(`git worktree remove --force`), 푸시하지 않은 로컬 브랜치는 지운다. update: `status: "question"`, `questions: "자동 처리 중 문제가 생겼습니다: <짧은 원인>. 확인하고 다시 요청해 주세요."`. 다음 글감으로.
-4. 마지막에 짧게 보고: 처리한 글감 수, 만든 PR 주소와 카테고리, 요약 카드를 만들었는지, 질문으로 돌린 글감 제목과 이유.
+4. 마지막에 짧게 보고: 처리한 글감 수, 만든 PR 주소와 카테고리·발행일, 요약 카드를 만들었는지, 질문으로 돌린 글감 제목과 이유.
