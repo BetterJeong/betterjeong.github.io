@@ -99,6 +99,40 @@ export function postsByTag(posts: Post[]): Map<string, Post[]> {
   return map;
 }
 
+/* ───────── 관련 글 ─────────
+ * 점수 = 같은 태그(드문 태그일수록 높음) + 본문에서 서로 링크 + 같은 카테고리.
+ * 점수가 같으면 게시일이 가까운 글이 먼저다.
+ */
+
+/** 여러 주제가 섞인 카테고리. 카테고리만 같아서는 관련 글로 보지 않는다 */
+const MIXED_CATEGORIES = new Set(['Info', 'Diary']);
+
+const linksTo = (from: Post, to: Post): boolean => (from.body ?? '').includes(`](${postUrl(to)}`);
+
+export function relatedPosts(post: Post, posts: Post[], limit = 3, exclude: (Post | undefined)[] = []): Post[] {
+  const segments = (p: Post) => new Set(tagsOf(p).map(tagSegment));
+  const mine = segments(post);
+  const count = new Map<string, number>();
+  for (const p of posts) for (const seg of segments(p)) if (mine.has(seg)) count.set(seg, (count.get(seg) ?? 0) + 1);
+
+  const skip = new Set([post, ...exclude].filter(Boolean).map((p) => p!.id));
+  const distance = (p: Post) => Math.abs(p.data.date.getTime() - post.data.date.getTime());
+
+  return posts
+    .filter((p) => !skip.has(p.id) && listedInSitemap(p))
+    .map((p) => {
+      let score = 0;
+      for (const seg of segments(p)) if (mine.has(seg)) score += Math.log(posts.length / count.get(seg)!);
+      if (linksTo(post, p) || linksTo(p, post)) score += 2;
+      if (categoryOf(p) === categoryOf(post) && !MIXED_CATEGORIES.has(categoryOf(post))) score += 1;
+      return { p, score };
+    })
+    .filter(({ score }) => score > 0)
+    .sort((a, b) => b.score - a.score || distance(a.p) - distance(b.p))
+    .slice(0, limit)
+    .map(({ p }) => p);
+}
+
 /* ───────── 본문 텍스트 ───────── */
 
 const ENTITIES: Record<string, string> = { amp: '&', lt: '<', gt: '>', quot: '"', apos: "'", nbsp: ' ', '#39': "'" };

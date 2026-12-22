@@ -840,6 +840,45 @@ main {
   color: var(--accent);
 }
 
+/* 관련 글 */
+.related {
+  margin: 32px 0 0;
+}
+.related-title {
+  font-size: 18px;
+  margin: 0 0 8px;
+}
+.related-list {
+  list-style: none;
+  margin: 0;
+  padding: 4px 16px;
+  border-radius: 14px;
+  background: var(--bg-soft);
+}
+.related-list li {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 10px 0;
+}
+.related-list li + li {
+  border-top: 1px solid var(--line);
+}
+.related-list a {
+  font-size: 14.5px;
+  font-weight: 500;
+  min-width: 0;
+}
+.related-list a:hover {
+  color: var(--accent);
+}
+.related-list time {
+  flex: none;
+  font-size: 12.5px;
+  color: var(--text-3);
+}
+
 .post-nav {
   display: grid;
   grid-template-columns: 1fr 1fr;

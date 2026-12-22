@@ -10,9 +10,11 @@ import ViewCount from './ViewCount.astro';
 import {
   categoryOf,
   categoryUrl,
+  getPosts,
   hasMath,
   postDescription,
   postUrl,
+  relatedPosts,
   tagUrl,
   tagsOf,
   toneOf,
@@ -35,6 +37,8 @@ const showToc = tocItems.length >= 3;
 const modified = post.data.last_modified_at;
 const centered = post.data.align === 'center';
 const tags = tagsOf(post);
+// 바로 아래 이전 글·다음 글에 나오는 글은 뺀다
+const related = relatedPosts(post, await getPosts(), 3, [newer, older]);
 ---
 
 <Base
@@ -81,6 +85,24 @@ const tags = tagsOf(post);
               </li>
             ))}
           </ul>
+        )
+      }
+
+      {
+        related.length > 0 && (
+          <section class="related" aria-labelledby="related-title">
+            <h2 class="related-title" id="related-title">
+              관련 글
+            </h2>
+            <ul class="related-list">
+              {related.map((r) => (
+                <li>
+                  <a href={postUrl(r)}>{r.data.title}</a>
+                  <time datetime={r.data.date.toISOString()}>{formatDot(r.data.date)}</time>
+                </li>
+              ))}
+            </ul>
+          </section>
         )
       }
 
