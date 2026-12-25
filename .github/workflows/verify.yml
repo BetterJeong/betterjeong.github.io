@@ -60,3 +60,6 @@ jobs:
 
       - name: 주소 보존·내부 링크 검사
         run: python scripts/compare_sites.py .ci/base-site .ci/head-site
+
+      - name: 다국어 경로·검색엔진 메타데이터 검사
+        run: python scripts/check_i18n.py .ci/head-site

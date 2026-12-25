@@ -1,15 +1,17 @@
 ---
 import { SITE } from '../site.config';
 import Icon from './Icon.astro';
-const { wide = false } = Astro.props;
+import { localeUrl, messages, type Locale } from '../lib/i18n';
+interface Props { wide?: boolean; lang?: Locale }
+const { wide = false, lang = 'ko' } = Astro.props;
+const t = messages[lang];
 const year = new Date().getFullYear();
 ---
-
 <footer class:list={['site-footer', wide ? 'wrap-wide' : 'wrap']}>
   <p class="footer-links">
-    <a href="/about/">소개</a>
-    <a href="/categories/">카테고리</a>
-    <a href="/privacy/">개인정보처리방침</a>
+    <a href={localeUrl(lang, '/about/')}>{t.about}</a>
+    <a href={localeUrl(lang, '/categories/')}>{t.categories}</a>
+    <a href="/privacy/">{t.privacyFallback}</a>
     <a href="/feed.xml" class="with-icon"><Icon name="rss" size={14} />RSS</a>
     <a href={SITE.author.links[0].url} class="with-icon" rel="me"><Icon name="github" size={14} />GitHub</a>
   </p>

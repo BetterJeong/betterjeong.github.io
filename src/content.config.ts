@@ -55,4 +55,22 @@ const pages = defineCollection({
   }),
 });
 
-export const collections = { posts, pages };
+// Translations have their own collection so legacy filename-based post IDs and URLs stay intact.
+const language = z.enum(['en', 'ja', 'zh']);
+const translations = defineCollection({
+  loader: glob({ pattern: '**/*.md', base: './_translations/posts', generateId: ({ entry }) => entry.replace(/\.md$/, '') }),
+  schema: z.object({
+    lang: language,
+    source_id: z.string(),
+    title: z.string(),
+    excerpt: z.string(),
+    description: z.string(),
+    tags: z.array(z.string()).default([]),
+    published: z.boolean().default(false),
+  }),
+});
+const translatedPages = defineCollection({
+  loader: glob({ pattern: '*.md', base: './_translations/pages' }),
+  schema: z.object({ lang: language, title: z.string(), description: z.string() }),
+});
+export const collections = { posts, pages, translations, translatedPages };

@@ -15,6 +15,7 @@ import {
   tagUrl,
 } from '../lib/posts';
 import { formatIso } from '../lib/dates';
+import { getTranslations, localizedRoutes } from '../lib/translations';
 
 const entry = (loc: string, lastmod: Date, priority: string) => `
     <url>
@@ -33,6 +34,12 @@ export const GET: APIRoute = async () => {
     .map((post) => entry(postUrl(post), post.data.last_modified_at ?? post.data.date, '0.5'));
 
   urls.push(entry('/', newest, '1.0'));
+  for (const path of localizedRoutes) urls.push(entry(path, newest, '0.6'));
+  for (const translation of await getTranslations()) {
+    if (listedInSitemap(translation.source)) {
+      urls.push(entry(translation.path, translation.source.data.last_modified_at ?? translation.source.data.date, '0.5'));
+    }
+  }
   for (const page of await getCollection('pages')) {
     if (page.data.sitemap === false || page.data.noindex) continue;
     urls.push(entry(page.data.permalink, page.data.last_modified_at ?? now, '0.6'));

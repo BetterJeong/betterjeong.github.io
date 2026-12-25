@@ -1,31 +1,56 @@
 ---
 import { SITE } from '../site.config';
 import Icon from './Icon.astro';
+import { languages, locales, localeUrl, messages, type Alternate, type Locale } from '../lib/i18n';
 
-const { wide = false } = Astro.props;
+interface Props { wide?: boolean; lang?: Locale; alternates?: Alternate[] }
+const { wide = false, lang = 'ko', alternates = [] } = Astro.props;
 const here = Astro.url.pathname;
+const t = messages[lang];
 const nav = [
-  { href: '/categories/', label: '카테고리' },
-  { href: '/tags/', label: '태그' },
-  { href: '/about/', label: '소개' },
+  { href: localeUrl(lang, '/categories/'), label: t.categories },
+  { href: localeUrl(lang, '/tags/'), label: t.tags },
+  { href: localeUrl(lang, '/about/'), label: t.about },
 ];
+const search = localeUrl(lang, '/search/');
 ---
-
 <header class:list={['site-header', wide ? 'wrap-wide' : 'wrap']}>
-  <a class="brand" href="/" aria-label={`${SITE.title} 홈`}>
+  <a class="brand" href={localeUrl(lang)} aria-label={SITE.title + ' · ' + t.home}>
     <img src={SITE.logo} alt="" width="30" height="30" />
     <span>{SITE.title}</span>
   </a>
-  <nav class="site-nav" aria-label="주 메뉴">
-    {
-      nav.map((item) => (
-        <a href={item.href} aria-current={here.startsWith(item.href) ? 'page' : undefined}>
-          {item.label}
-        </a>
-      ))
-    }
-    <a href="/search/" class="icon-link" aria-label="검색" aria-current={here.startsWith('/search/') ? 'page' : undefined}>
+  <nav class="site-nav" aria-label={t.menu}>
+    {nav.map((item) => (
+      <a href={item.href} aria-current={here.startsWith(item.href) ? 'page' : undefined}>{item.label}</a>
+    ))}
+    <a href={search} class="icon-link" aria-label={t.search} aria-current={here.startsWith(search) ? 'page' : undefined}>
       <Icon name="search" />
     </a>
+    <details class="language-switch" data-pagefind-ignore>
+      <summary aria-label={t.language} title={t.language}>
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true">
+          <circle cx="12" cy="12" r="9" /><path d="M3 12h18M12 3a15 15 0 0 1 0 18M12 3a15 15 0 0 0 0 18" />
+        </svg>
+        <span>{languages[lang].label}</span>
+      </summary>
+      <ul>
+        {locales.map((target) => {
+          const equivalent = alternates.find((item) => item.locale === target);
+          return (
+            <li>
+              {target === lang ? (
+                <span class="language-current" lang={languages[target].html} aria-current="true">{languages[target].label}</span>
+              ) : (
+                <a href={equivalent?.href ?? localeUrl(target)} lang={languages[target].html} hreflang={languages[target].html}
+                  title={equivalent ? languages[target].label : t.noTranslation}>
+                  {languages[target].label}
+                  {!equivalent && <small lang={languages[target].html}>{messages[target].home}</small>}
+                </a>
+              )}
+            </li>
+          );
+        })}
+      </ul>
+    </details>
   </nav>
 </header>

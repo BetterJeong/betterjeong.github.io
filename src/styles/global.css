@@ -1344,3 +1344,36 @@ html[data-dev] .side .ad-anchor:empty {
 .align-center .prose td {
   text-align: center;
 }
+
+/* Accessible language menu: native links, no JS or auto-redirect required. */
+.language-switch { position: relative; flex-shrink: 0; }
+.language-switch summary {
+  display: flex; align-items: center; gap: 5px; cursor: pointer;
+  list-style: none; padding: 4px 7px; border: 1px solid var(--line);
+  border-radius: 9px; color: var(--text-2); font-size: 12px; white-space: nowrap;
+}
+.language-switch summary::-webkit-details-marker { display: none; }
+.language-switch[open] summary, .language-switch summary:hover { color: var(--accent); }
+.language-switch ul {
+  position: absolute; z-index: 20; right: 0; top: calc(100% + 8px); min-width: 160px;
+  margin: 0; padding: 5px; list-style: none; background: var(--bg);
+  border: 1px solid var(--line); border-radius: 12px; box-shadow: 0 6px 24px #0002;
+}
+.language-switch li a, .language-current {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 8px 10px;
+  border-radius: 8px; color: var(--text); font-size: 13px; white-space: nowrap;
+}
+.language-switch li a:hover, .language-current { background: var(--accent-soft); color: var(--accent-ink); }
+.language-switch small { font-size: 11px; color: var(--text-2); }
+.translation-notice { padding: 12px 16px; border: 1px solid var(--line); border-radius: 12px; color: var(--text-2); font-size: 14px; margin: 16px 0 24px; }
+.translation-notice a { color: var(--accent); text-decoration: underline; text-underline-offset: 2px; }
+.localized-page { padding-bottom: 24px; }
+.localized-page .post-list + .cat-heading { margin-top: 24px; }
+@media (max-width: 600px) {
+  .site-header { flex-wrap: wrap; gap: 8px; height: auto; min-height: 68px; padding-block: 10px; }
+  .site-header .brand { flex-basis: 100%; }
+  .site-nav { width: 100%; flex-wrap: wrap; justify-content: space-between; column-gap: 5px; row-gap: 6px; }
+  .language-switch summary { font-size: 11px; padding: 3px 5px; }
+}
+
+html[lang="ja"] body, html[lang="zh-Hans"] body { word-break: normal; }
