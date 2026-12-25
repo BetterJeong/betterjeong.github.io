@@ -1,0 +1,19 @@
+---
+import { categoryOf, toneOf } from '../lib/posts';
+import { languages, localeUrl, type ForeignLocale } from '../lib/i18n';
+import { groupId, type Translation } from '../lib/translations';
+interface Props { translation: Translation; lang: ForeignLocale; showCategory?: boolean }
+const { translation, lang, showCategory = true } = Astro.props;
+const { entry, source, path } = translation;
+const category = categoryOf(source);
+const date = new Intl.DateTimeFormat(languages[lang].date, { dateStyle: 'medium', timeZone: 'Asia/Seoul' });
+---
+<li class={'post-row tone-' + toneOf(category)}>
+  <span class="dot" aria-hidden="true"></span>
+  <div class="row-main">
+    <a class="row-title" href={path}>{entry.data.title}</a>
+    <p class="row-excerpt">{entry.data.excerpt}</p>
+  </div>
+  {showCategory && <a class="row-cat" href={localeUrl(lang, '/categories/') + '#' + groupId(category)}>{category}</a>}
+  <span class="row-date"><time datetime={source.data.date.toISOString()}>{date.format(source.data.date)}</time></span>
+</li>

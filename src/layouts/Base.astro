@@ -4,6 +4,8 @@ import Seo, { type SeoProps } from '../components/Seo.astro';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
 import { SITE } from '../site.config';
+import { languages, messages } from '../lib/i18n';
+import { getAlternates } from '../lib/translations';
 
 interface Props extends SeoProps {
   /** 본문에 수식이 있으면 KaTeX 스타일을 불러온다 */
@@ -14,7 +16,9 @@ interface Props extends SeoProps {
   wide?: boolean;
 }
 
-const { math = false, ads = true, wide = false, ...seo } = Astro.props;
+const { math = false, ads = true, wide = false, lang = 'ko', ...seo } = Astro.props;
+const alternates = await getAlternates(seo.path);
+const t = messages[lang];
 const isProd = import.meta.env.PROD;
 const { client, slots } = SITE.adsense;
 const adsOn = Boolean(isProd && client && ads);
@@ -26,11 +30,11 @@ const goatBase = goat ? `https://${goat}.goatcounter.com` : '';
 ---
 
 <!doctype html>
-<html lang="ko" data-dev={import.meta.env.DEV ? '' : undefined}>
+<html lang={languages[lang].html} data-dev={import.meta.env.DEV ? '' : undefined}>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <Seo {...seo} />
+    <Seo {...seo} lang={lang} alternates={alternates} />
     <link rel="alternate" type="application/rss+xml" title={SITE.title} href="/feed.xml" />
     <link rel="apple-touch-icon" sizes="180x180" href="/assets/images/favicon.ico/apple-touch-icon.png" />
     <link rel="icon" type="image/png" sizes="32x32" href="/assets/images/favicon.ico/favicon-32x32.png" />
@@ -128,12 +132,12 @@ const goatBase = goat ? `https://${goat}.goatcounter.com` : '';
     }
   </head>
   <body>
-    <a class="skip" href="#main">본문으로 건너뛰기</a>
-    <Header wide={wide} />
+    <a class="skip" href="#main">{t.skip}</a>
+    <Header wide={wide} lang={lang} alternates={alternates} />
     <main id="main">
       <slot />
     </main>
-    <Footer wide={wide} />
+    <Footer wide={wide} lang={lang} />
     {
       adsOn && hasSlots && (
         <script is:inline define:vars={{ client, slots }}>

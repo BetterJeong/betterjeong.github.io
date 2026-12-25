@@ -73,3 +73,15 @@ Windows에서 출력이 깨지면 `PYTHONIOENCODING=utf-8`을 붙입니다.
 1. 브랜치를 만들어 글이나 코드를 고치고 PR을 엽니다. `master`에 바로 올리지 않습니다.
 2. PR을 열면 [verify.yml](.github/workflows/verify.yml)이 글을 검사하고, 기준 브랜치와 PR을 각각 빌드해 기존 주소가 사라지지 않았는지, 내부 링크가 깨지지 않았는지 확인합니다.
 3. 병합하면 [deploy.yml](.github/workflows/deploy.yml)이 사이트를 빌드해 배포합니다.
+
+## 다국어 지원
+
+한국어는 기존 주소를 유지하고, 영어(/en/), 일본어(/ja/), 간체 중국어(/zh/)는 별도 정적 페이지로 제공한다. 사이트 헤더에서 언어를 선택하며, 번역이 없는 글에서는 해당 언어의 홈으로 연결한다.
+
+- 원문 글 파일과 URL 규칙은 변경하지 않는다. 번역본은 `_translations/posts/<언어>/<원문 ID>.md`에 넣는다.
+- front matter에는 `lang`, `source_id`(원문 파일명의 .md 제외), `title`, `excerpt`, `description`, `tags`, `published`를 사용한다. 검수 전에는 `published: false` 또는 생략한다.
+- `_translations/pages/<언어>.md`는 언어별 프로필이다.
+- UI 번역은 `src/lib/i18n.ts`, 번역 연결은 `src/lib/translations.ts`에서 관리한다.
+- 번역본은 독립 URL과 canonical, 상호 hreflang을 가진다. 검색은 Pagefind가 HTML lang을 기반으로 분리한다. 번역본의 댓글은 기존 한국어 원문으로 연결한다.
+- 개인정보처리방침·RSS는 기존 한국어 경로를 유지한다. 새 번역은 코드 블록과 출처를 원문과 비교하고, 공개 전에 검토한다.
+- `npm run build` 후 `python scripts/check_i18n.py dist`로 언어별 경로·링크·메타데이터·사이트맵을 검사한다.

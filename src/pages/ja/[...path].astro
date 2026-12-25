@@ -1,0 +1,6 @@
+---
+import LocalizedPage from '../../components/LocalizedPage.astro';
+import { localizedStaticPaths } from '../../lib/translations';
+export async function getStaticPaths() { return localizedStaticPaths('ja'); }
+---
+<LocalizedPage {...Astro.props} />

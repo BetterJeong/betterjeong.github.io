@@ -1,0 +1,119 @@
+---
+import { getCollection, render } from 'astro:content';
+import Base from '../layouts/Base.astro';
+import LocalizedPostRow from './LocalizedPostRow.astro';
+import Toc from './Toc.astro';
+import { SITE } from '../site.config';
+import { categoryOf, hasMath, postUrl, toneOf } from '../lib/posts';
+import { languages, localeUrl, messages } from '../lib/i18n';
+import { getTranslations, groupId, type LocalProps, type Translation } from '../lib/translations';
+
+const { lang, kind, translation } = Astro.props as LocalProps;
+const t = messages[lang];
+const all = (await getTranslations()).filter((item) => item.lang === lang);
+const about = kind === 'about' ? (await getCollection('translatedPages')).find((page) => page.data.lang === lang) : undefined;
+if (kind === 'about' && !about) throw new Error('Missing translated about page: ' + lang);
+if (kind === 'post' && !translation) throw new Error('Missing translation');
+const article = translation ? await render(translation.entry) : undefined;
+const aboutContent = about ? await render(about) : undefined;
+const path = translation?.path ?? localeUrl(lang, kind === 'home' ? '/' : '/' + kind + '/');
+const title = translation?.entry.data.title ?? about?.data.title ?? (kind === 'home' ? undefined : t[kind === 'post' ? 'latest' : kind]);
+const description = translation?.entry.data.description ?? about?.data.description ?? (kind === 'search' ? t.searchDescription : t.description);
+const grouped = new Map<string, Translation[]>();
+if (kind === 'categories' || kind === 'tags') {
+  for (const item of all) {
+    const keys = kind === 'categories' ? [categoryOf(item.source)] : item.entry.data.tags;
+    for (const key of new Set(keys)) grouped.set(key, [...(grouped.get(key) ?? []), item]);
+  }
+}
+const groups = [...grouped.entries()].sort((a, b) => b[1].length - a[1].length || a[0].localeCompare(b[0], languages[lang].date));
+const date = new Intl.DateTimeFormat(languages[lang].date, { dateStyle: 'medium', timeZone: 'Asia/Seoul' });
+const minDepth = Math.min(...(article?.headings ?? []).map((h) => h.depth), 6);
+const toc = (article?.headings ?? []).filter((h) => h.depth <= minDepth + 1).map((h) => ({ ...h, depth: h.depth - minDepth + 1 }));
+const original = translation ? postUrl(translation.source) : '/';
+---
+
+<Base lang={lang} title={title} path={path} description={description} post={translation?.source}
+  keywords={translation?.entry.data.tags} image={translation ? SITE.ogImage : undefined}
+  math={translation ? hasMath(translation.source) : false} noindex={kind === 'search' || translation?.source.data.noindex}
+  ads={kind !== 'search' && translation?.source.data.ads !== false} wide={kind === 'post' && toc.length >= 3}>
+  {kind === 'home' && (
+    <div class="wrap localized-page">
+      <section class="intro">
+        <h1 class="site-title">{SITE.title}</h1>
+        <p class="tagline">{t.tagline}</p>
+      </section>
+      <div class="translation-notice">{t.translatedOnly} <a href="/" lang="ko">{t.allOriginals}</a></div>
+      <h2 class="cat-heading">{t.latest}</h2>
+      {all.length ? <ul class="post-list">{all.map((item) => <LocalizedPostRow translation={item} lang={lang} />)}</ul> : <p>{t.empty}</p>}
+    </div>
+  )}
+  {(kind === 'categories' || kind === 'tags') && (
+    <div class="wrap localized-page">
+      <section class="intro intro-small"><h1 class="list-title">{title}</h1></section>
+      <div class="translation-notice">{t.translatedOnly} <a href={kind === 'categories' ? '/categories/' : '/tags/'}>{t.allOriginals}</a></div>
+      <nav class={kind === 'categories' ? 'cat-grid' : 'tag-cloud'} aria-label={title}>
+        {groups.map(([key, items]) => (
+          <a class={kind === 'categories' ? 'cat-chip tone-' + toneOf(key) : undefined} href={'#' + groupId(key)}>
+            {kind === 'tags' ? '#' : ''}{key}<span class="count">{items.length}</span>
+          </a>
+        ))}
+      </nav>
+      {groups.map(([key, items]) => (
+        <section class="cat-section" id={groupId(key)}>
+          <h2 class="cat-heading">{kind === 'tags' ? '#' : ''}{key}<span class="count">{items.length}</span></h2>
+          <ul class="post-list">{items.map((item) => <LocalizedPostRow translation={item} lang={lang} showCategory={kind === 'tags'} />)}</ul>
+        </section>
+      ))}
+      {!groups.length && <p>{t.empty}</p>}
+    </div>
+  )}
+  {kind === 'about' && aboutContent && (
+    <div class="wrap localized-page">
+      <article class="page resume"><div class="translation-notice">{t.translationNote} <a href="/about/">{t.original}</a></div><div class="prose"><aboutContent.Content /></div></article>
+    </div>
+  )}
+  {kind === 'search' && (
+    <div class="wrap">
+      <section class="intro intro-small"><h1 class="list-title">{t.search}</h1></section>
+      <div class="translation-notice">{t.translatedOnly} <a href="/search/">{t.allOriginals}</a></div>
+      <div id="search" class="search-box"><p class="search-note">{t.searchLoading}</p></div>
+      <link rel="stylesheet" href="/pagefind/pagefind-ui.css" />
+      <script is:inline src="/pagefind/pagefind-ui.js"></script>
+      <script is:inline>
+        if (window.PagefindUI) {
+          document.querySelector('.search-note')?.remove();
+          var ui = new PagefindUI({ element: '#search', showSubResults: true, showImages: false, resetStyles: false });
+          var q = new URLSearchParams(location.search).get('q');
+          if (q) ui.triggerSearch(q);
+        }
+      </script>
+    </div>
+  )}
+  {kind === 'post' && translation && article && (
+    <div class:list={['post-layout wrap-wide', { 'with-toc': toc.length >= 3 }]}>
+      <article class:list={['post', { 'align-center': translation.source.data.align === 'center' }]}>
+        <header class="post-head">
+          <a class={'cat-pill tone-' + toneOf(categoryOf(translation.source))} href={localeUrl(lang, '/categories/') + '#' + groupId(categoryOf(translation.source))}>
+            {categoryOf(translation.source)}
+          </a>
+          <h1 class="post-title">{translation.entry.data.title}</h1>
+          <p class="post-meta">
+            <span>{t.published} <time datetime={translation.source.data.date.toISOString()}>{date.format(translation.source.data.date)}</time></span>
+            {translation.source.data.last_modified_at && translation.source.data.last_modified_at.getTime() !== translation.source.data.date.getTime() && (
+              <span>{t.updated} <time datetime={translation.source.data.last_modified_at.toISOString()}>{date.format(translation.source.data.last_modified_at)}</time></span>
+            )}
+          </p>
+        </header>
+        <div class="translation-notice" data-pagefind-ignore>{t.translationNote} <a href={original}>{t.original}</a></div>
+        {toc.length >= 3 && <Toc items={toc} mobile lang={lang} />}
+        <div class="prose" data-pagefind-body><article.Content /></div>
+        {translation.entry.data.tags.length > 0 && <ul class="post-tags" aria-label={t.tags}>
+          {translation.entry.data.tags.map((tag) => <li><a href={localeUrl(lang, '/tags/') + '#' + groupId(tag)}>#{tag}</a></li>)}
+        </ul>}
+        <div class="translation-notice" data-pagefind-ignore><a href={original}>{t.discussion}</a></div>
+      </article>
+      {toc.length >= 3 && <aside class="post-aside"><div class="aside-sticky"><Toc items={toc} lang={lang} /></div></aside>}
+    </div>
+  )}
+</Base>

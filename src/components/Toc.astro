@@ -1,18 +1,21 @@
 ---
 // 목차. 넓은 화면에서는 오른쪽에 붙어 있고, 좁은 화면에서는 본문 위에 접어서 보여 준다.
 import type { MarkdownHeading } from 'astro';
+import { messages, type Locale } from '../lib/i18n';
 
 interface Props {
   items: MarkdownHeading[];
   mobile?: boolean;
+  lang?: Locale;
 }
-const { items, mobile = false } = Astro.props;
+const { items, mobile = false, lang = 'ko' } = Astro.props;
+const label = messages[lang].toc;
 ---
 
 {
   mobile ? (
     <details class="toc toc-mobile" data-pagefind-ignore>
-      <summary>목차</summary>
+      <summary>{label}</summary>
       <ol>
         {items.map((h) => (
           <li class={`l${h.depth}`}>
@@ -22,8 +25,8 @@ const { items, mobile = false } = Astro.props;
       </ol>
     </details>
   ) : (
-    <nav class="toc toc-side" aria-label="목차" data-pagefind-ignore>
-      <p class="toc-title">목차</p>
+    <nav class="toc toc-side" aria-label={label} data-pagefind-ignore>
+      <p class="toc-title">{label}</p>
       <ol>
         {items.map((h) => (
           <li class={`l${h.depth}`}>
