@@ -70,4 +70,48 @@ for suffix in suffixes:
         assert HOST + route(locale, suffix) in urls, f"Missing sitemap entry: {locale}{suffix}"
 for locale in LANGS:
     assert HOST + route(locale, "/search/") not in urls, "Search should not be indexed"
+# Derive every published translation group from the content files, not only
+# the original sample. Find the preserved Korean canonical route by source slug
+# in the built site, including categories containing spaces or special characters.
+import re
+
+groups = {}
+for file in Path("_translations/posts").glob("**/*.md"):
+    sections = file.read_text(encoding="utf-8").split("---", 2)
+    assert len(sections) == 3 and not sections[0].strip(), f"Invalid front matter: {file}"
+    meta = sections[1]
+    if not re.search(r"(?m)^published:\s*true\s*$", meta):
+        continue
+    source = re.search(r"""(?m)^source_id:[ \t]*["']?(\d{4}-\d{2}-\d{2}-\d{8})["']?[ \t]*$""", meta)
+    language = re.search(r"""(?m)^lang:[ \t]*["']?(en|ja|zh)["']?[ \t]*$""", meta)
+    assert source and language, f"Missing source_id or lang: {file}"
+    group = groups.setdefault(source.group(1), set())
+    assert language.group(1) not in group, f"Duplicate translation: {file}"
+    group.add(language.group(1))
+
+for source_id, translations in groups.items():
+    slug = source_id[11:]
+    originals = []
+    for file in ROOT.glob(f"*/{slug}/index.html"):
+        page = Page(file.read_text(encoding="utf-8"))
+        if page.canonical and page.lang == "ko":
+            suffix = urlparse(page.canonical).path
+            if unquote(suffix).strip("/") == file.relative_to(ROOT).parent.as_posix():
+                originals.append(suffix)
+    assert len(originals) == 1, (source_id, originals)
+    suffix = originals[0]
+    locales = ["", *sorted(translations)]
+    expected = {LANGS[locale]: HOST + route(locale, suffix) for locale in locales}
+    expected["x-default"] = HOST + suffix
+    indexed = HOST + suffix in urls
+    for locale in locales:
+        path = route(locale, suffix)
+        page = read(path)
+        assert page.lang == LANGS[locale], (path, page.lang)
+        assert page.canonical == HOST + path, (path, page.canonical)
+        assert page.hreflang == expected, (path, page.hreflang, expected)
+        assert all(route(other, suffix) in page.anchors for other in locales if other != locale), path
+        assert (HOST + path in urls) == indexed, f"Translation sitemap mismatch: {path}"
+print(f"Validated {len(groups)} translated post groups ({sum(map(len, groups.values()))} translations).")
+
 print("Multilingual HTML, links, metadata and sitemap verified.")
